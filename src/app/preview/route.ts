@@ -5,7 +5,7 @@ import { join } from "node:path";
 export async function GET() {
   if (process.env.NODE_ENV !== "development") return new Response(null, { status: 404 });
   const html = await readFile(join(process.cwd(), "docs/design/index.html"), "utf8");
-  return new Response(html.replaceAll('href="#home"', 'href="/"'), {
+  return new Response(html.replaceAll('href="#catalog"', 'href="/catalog"').replaceAll('href="#home"', 'href="/"'), {
     headers: { "Content-Type": "text/html; charset=utf-8" },
   });
 }

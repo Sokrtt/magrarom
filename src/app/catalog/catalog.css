@@ -1,0 +1,93 @@
+header nav a[aria-current] { color: var(--color-forest); border-bottom: 1px solid; padding-block: 6px; }
+header nav:has(a[aria-current]) { align-items: center; }
+.catalog { padding-inline: var(--gutter); }
+.crumb { padding: 30px 0 5px; font-size: 14px; color: var(--color-forest); }
+.crumb a:hover, .item-actions > * { text-decoration: underline; text-underline-offset: 4px; }
+.catalog .title {
+  margin: 24px 0 34px;
+  font-size: clamp(38px, 4.4vw, 82px);
+  letter-spacing: -.045em;
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+}
+.title em, .cost, .item-actions { color: var(--color-forest); font-style: normal; }
+.filters, .bounds { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.bounds { flex-basis: 100%; }
+.filters { margin-bottom: 26px; }
+.filters input, .filters select { background: #f6f6f8; border-radius: 24px; padding: 13px 18px; font-size: 16px; }
+.filters input { flex: 1; min-width: 160px; height: 44px; }
+.filters input::placeholder { color: #757575; }
+#count { font-size: 14px; color: #735d45; }
+.catalog-results { margin-bottom: 4vw; }
+.catalog-results nav [aria-current] { text-decoration: underline; color: var(--color-forest); }
+.product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 1.65vw; }
+.product-grid .product { min-width: 0; }
+.product-grid .label { margin-top: 15px; }
+.product-grid .name { font-size: clamp(17px, 1.5vw, 32px); }
+.product-grid .price { margin-top: 0; }
+.product-grid .save:not([aria-pressed=true]) { opacity: 0; pointer-events: none; }
+.product-grid .product:hover .save, .product-grid .product:focus-within .save { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .product-grid .mount img { transition: transform .3s; }
+  .product-grid .plate:hover img { transform: scale(1.03); }
+}
+.detail {
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  gap: 6vw;
+  align-items: center;
+  margin-top: 32px;
+}
+.large { cursor: zoom-in; }
+.detail .label { margin: 0; }
+.detail .title { margin: 18px 0; }
+.cost { font-size: 29px; }
+.detail p { font-size: 18px; line-height: 1.6; max-width: 54ch; margin: 16px 0 24px; }
+.detail .cta {
+  display: block;
+  width: max-content;
+  padding: 1.1vw 1.65vw;
+  background: var(--color-forest);
+  color: white;
+  font-size: clamp(14px, 1.2vw, 20px);
+  border-radius: 50px;
+  margin: 0;
+}
+.detail .cta:hover { background: #163e33; }
+.detail details { border-block: 1px solid #dedee4; padding-block: 18px; margin-top: 26px; }
+.detail summary { cursor: pointer; }
+.item-actions { overflow-wrap: anywhere; }
+.related { margin-block: 4.4vw; }
+.tools { gap: 24px; padding: 3vw 0 2vw; }
+.tools h2 { font-size: clamp(31px, 3vw, 64px); font-weight: 500; letter-spacing: -.055em; }
+.tools::before { content: ""; flex: 1; border-top: 1px solid #c5b495; order: 1; }
+.tools a { order: 2; padding-block: 6px; font-size: 16px; border-bottom: 1px solid; color: var(--color-forest); }
+.viewer { width: 100%; height: 100%; max-height: none; max-width: none; background: #171717; color: white; }
+.viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.viewer .zoom { width: 100%; height: 100%; cursor: zoom-in; }
+.viewer .zoom[aria-pressed=true] { width: 200%; height: 200%; cursor: zoom-out; }
+.viewer button:focus-visible { outline-color: white; outline-offset: -2px; }
+body:has(.viewer[open]) { overflow: hidden; }
+
+@media (max-width: 980px) {
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .crumb { font-size: 12px; }
+  .catalog .title { font-size: 34px; }
+  .filters, .bounds { gap: 12px; }
+  .filters > input { flex-basis: 100%; }
+  .filters select { font-size: 14px; }
+  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 3.2vw; }
+  .product-grid .name { font-size: 16px; }
+  .product-grid .label { margin-top: 10px; }
+  .catalog .price { font-size: 14px; padding-top: 6px; }
+  .catalog .mount { border-radius: 11px; }
+  .detail { grid-template-columns: minmax(0, 1fr); margin-top: 18px; }
+  .detail .cta { padding: 12px 20px; }
+  .related { margin-block: 36px; }
+  .tools { flex-wrap: wrap; gap: 9px; padding: 24px 0 16px; }
+  .tools::before { display: none; }
+  .tools h2 { flex: auto; font-size: clamp(23px, 6.6vw, 32px); }
+  .tools a { font-size: 12px; }
+}

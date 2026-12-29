@@ -6,12 +6,12 @@ function Brand({ name }: { name: string }) {
   return <a className="brand block shrink-0" href="/" aria-label={name + " · Главная"} />;
 }
 
-export function Header({ settings }: { settings: SiteSettings }) {
+export function Header({ settings, catalog = false }: { settings: SiteSettings; catalog?: boolean }) {
   return (
     <header id="top" className="relative flex items-center justify-between">
       <Brand name={settings.name} />
       <Navigation>
-        <a href={links.catalog}>Каталог</a>
+        <a aria-current={catalog ? "page" : undefined} href={links.catalog}>Каталог</a>
         <a href={links.about}>О салоне</a>
         <a href={links.gallery}>Галерея</a>
         <a href={links.news}>Новости</a>

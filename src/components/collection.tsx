@@ -1,7 +1,7 @@
 "use client";
 
 import { ProductCard } from "./products";
-import { Heart, useFavorites } from "./favorites";
+import { Heart } from "./favorites";
 import { byPrice } from "@/data/sort";
 import { ArrowUpDown, Search } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -16,17 +16,9 @@ export function Collection({ products, categories, forHome, children }: Collecti
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("new");
 
-  const { saved } = useFavorites();
-  const [group, setGroup] = useState("Все предметы");
-  function choose(name: string) {
-    setGroup(name);
-    setQuery("");
-  }
-
   const search = query.trim().toLowerCase();
   const matches = products.filter(item =>
-    (group === "Все предметы" || (group === "Избранное" ? saved.includes(item.id) : group === item.category)) &&
-    [item.name, item.category].some(value => value.toLowerCase().includes(search))
+    [item.name, item.category, item.sku].some(value => value.toLowerCase().includes(search))
   );
   if (sort !== "new") matches.sort((a, b) => byPrice(a, b, sort === "asc" ? 1 : -1));
 
@@ -35,25 +27,25 @@ export function Collection({ products, categories, forHome, children }: Collecti
     <>
       <div className="intro flex items-center justify-between">
         <h1>Антиквариат и винтаж</h1>
-        <form className="finder flex items-center" onSubmit={event => event.preventDefault()} role="search">
+        <form className="finder flex items-center" action={links.catalog} role="search">
           <Search size={21} strokeWidth={1.55} className="shrink-0" />
           <input type="search" name="q" aria-label="Поиск по коллекции" placeholder="Найти предмет в коллекции"
             value={query} onChange={event => setQuery(event.target.value)} />
         </form>
       </div>
       <div className="sections grid" role="group" aria-label="Категории">
-        <button aria-pressed={group === "Все предметы"} onClick={() => choose("Все предметы")}><CategoryIcon icon="all" />Все предметы</button>
+        <a className="all" href={links.catalog}><CategoryIcon icon="all" />Все предметы</a>
         {categories.map(({ name, icon }) => (
-          <button key={name} aria-pressed={group === name} onClick={() => choose(name)}>
+          <a key={name} href={links.catalog + "?category=" + encodeURIComponent(name)}>
             <CategoryIcon icon={icon} />{name}
-          </button>
+          </a>
         ))}
-        <button className="fav" aria-pressed={group === "Избранное"} onClick={() => choose("Избранное")}><Heart />Избранное</button>
+        <a className="fav" href={links.catalog + "?favorites=1"}><Heart />Избранное</a>
       </div>
       <Shelf
-        title={search ? "Результаты поиска" : group === "Все предметы" ? "Новые поступления" : group}
+        title={search ? "Результаты поиска" : "Новые поступления"}
         count={matches.length}
-        resetKey={JSON.stringify([group, query, sort])}
+        resetKey={JSON.stringify([query, sort])}
         tools={
           <div className="sort relative">
             <ArrowUpDown size={17} className="pointer-events-none absolute" />

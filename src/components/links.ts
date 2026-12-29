@@ -4,7 +4,7 @@ export function destination(path: string, screen: string) {
 }
 
 export const links = {
-  catalog: destination("/catalog", "catalog"),
+  catalog: "/catalog",
   cafe: destination("/cafe", "cafe"),
   menu: destination("/cafe/menu", "menu"),
   news: destination("/news", "news"),

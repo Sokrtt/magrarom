@@ -2,10 +2,18 @@ import { products } from "./products";
 
 export interface Product {
   id: number;
+  sku: string;
   name: string;
   category: string;
   priceKopecks: number | null;
   image: string;
+  status?: "available" | "sold";
+}
+
+export interface ProductDetails extends Product {
+  description: string;
+  otherImages?: string[];
+  meshokUrl?: string;
 }
 
 export interface Category {
@@ -32,7 +40,13 @@ export interface HomeData {
 
 export interface SiteSource {
   getSettings(): Promise<SiteSettings>;
+  getCatalog(): Promise<Product[]>;
+  getProduct(slug: string): Promise<{ item: ProductDetails; related: Product[] } | null>;
   getHome(): Promise<HomeData>;
+}
+
+function summary({ id, sku, name, category, priceKopecks, image, status }: ProductDetails): Product {
+  return { id, sku, name, category, priceKopecks, image, status };
 }
 
 export const site: SiteSource = {
@@ -46,9 +60,22 @@ export const site: SiteSource = {
       market: "https://meshok.net/info/2353438/lots",
     };
   },
+  async getCatalog() {
+    return products.map(summary);
+  },
+  async getProduct(slug) {
+    const item = products.find(product => String(product.id) === slug);
+    if (!item) return null;
+    const related = products
+      .filter(product => product.id !== item.id)
+      .sort((a, b) => Number(b.category === item.category) - Number(a.category === item.category))
+      .slice(0, 4)
+      .map(summary);
+    return { item, related };
+  },
   async getHome() {
     return {
-      products,
+      products: products.map(summary),
       categories: [
         { name: "Фарфор", icon: "porcelain" },
         { name: "Техника", icon: "camera" },
