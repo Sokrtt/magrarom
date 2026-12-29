@@ -6,13 +6,13 @@ function Brand({ name }: { name: string }) {
   return <a className="brand block shrink-0" href="/" aria-label={name + " · Главная"} />;
 }
 
-export function Header({ settings, active }: { settings: SiteSettings; active?: "catalog" | "cafe" | "contacts" | "news" | "gallery" }) {
+export function Header({ settings, active }: { settings: SiteSettings; active?: "catalog" | "cafe" | "contacts" | "news" | "gallery" | "about" }) {
   return (
     <header id="top" className="relative flex items-center justify-between">
       <Brand name={settings.name} />
       <Navigation>
         <a aria-current={active === "catalog" ? "page" : undefined} href={links.catalog}>Каталог</a>
-        <a href={links.about}>О салоне</a>
+        <a aria-current={active === "about" ? "page" : undefined} href={links.about}>О салоне</a>
         <a aria-current={active === "gallery" ? "page" : undefined} href={links.gallery}>Галерея</a>
         <a aria-current={active === "news" ? "page" : undefined} href={links.news}>Новости</a>
         <a aria-current={active === "contacts" ? "page" : undefined} href={links.contacts}>Контакты</a>

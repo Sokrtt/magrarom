@@ -50,7 +50,16 @@ export interface HomeData {
   cafe: { title: string; description: string; image: string };
 }
 
+export interface SalonInfo {
+  description: string;
+  image: string;
+  visitImage: string;
+  visitNote: string;
+  website: string;
+}
+
 export interface SiteSource {
+  getSalon(): Promise<SalonInfo>;
   getSettings(): Promise<SiteSettings>;
   getGallery(): Promise<GalleryPhoto[]>;
   getNews(): Promise<NewsSummary[]>;
@@ -67,6 +76,15 @@ function summary({ id, sku, name, category, priceKopecks, image, status }: Produ
 }
 
 export const site: SiteSource = {
+  async getSalon() {
+    return {
+      description: "На Ленина, 22 встретились антикварный салон и кофейня. Здесь можно рассмотреть роспись на фарфоре, сравнить старые монеты или выбрать открытку с видом города.",
+      image: "/demo/drinks.webp",
+      visitImage: "/demo/salon.webp",
+      visitNote: "Перед визитом уточните время работы салона и кофейни на действующем сайте.",
+      website: "https://magrarom.ru/",
+    };
+  },
   async getSettings() {
     return {
       name: "АнтикварЪ",
