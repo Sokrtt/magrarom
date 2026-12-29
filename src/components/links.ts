@@ -8,7 +8,7 @@ export const links = {
   cafe: "/cafe",
   menu: "/cafe/menu",
   news: "/news",
-  gallery: destination("/gallery", "gallery"),
+  gallery: "/gallery",
   about: destination("/about", "about"),
   contacts: "/contacts",
 };

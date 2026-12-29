@@ -1,5 +1,6 @@
 import { cafeInvitation, news, publications, type NewsSummary, type Publication } from "./news";
 import { cafe, type CafeData } from "./cafe";
+import { gallery, type GalleryPhoto } from "./gallery";
 import { products } from "./products";
 
 export interface Product {
@@ -51,6 +52,7 @@ export interface HomeData {
 
 export interface SiteSource {
   getSettings(): Promise<SiteSettings>;
+  getGallery(): Promise<GalleryPhoto[]>;
   getNews(): Promise<NewsSummary[]>;
   getPublication(slug: string): Promise<Publication | null>;
   getCafeInvitation(): Promise<{ image: string; description: string }>;
@@ -73,6 +75,9 @@ export const site: SiteSource = {
       branches,
       market: "https://meshok.net/info/2353438/lots",
     };
+  },
+  async getGallery() {
+    return gallery;
   },
   async getNews() {
     return news;

@@ -10,6 +10,7 @@ export async function GET() {
     .replace(/<span class="label">Визит<\/span>[^<]*<a [^>]+>Яндекс Карты<\/a>/, '<a href="/contacts">Адреса филиалов</a>')
     .replace('Омск, <em>Ленина, 22</em>', 'Наши адреса <em>в Омске</em>')
     .replace(/<a class="link" [^>]+>Построить маршрут<\/a>/, '<a class="link" href="/contacts">Адреса и маршруты</a>')
+    .replaceAll('href="#gallery"', 'href="/gallery"')
     .replaceAll('href="#news"', 'href="/news"')
     .replaceAll('href="#home"', 'href="/"')
     .replaceAll('href="#catalog"', 'href="/catalog"')
