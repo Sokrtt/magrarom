@@ -7,7 +7,7 @@ export const links = {
   catalog: "/catalog",
   cafe: "/cafe",
   menu: "/cafe/menu",
-  news: destination("/news", "news"),
+  news: "/news",
   gallery: destination("/gallery", "gallery"),
   about: destination("/about", "about"),
   contacts: "/contacts",

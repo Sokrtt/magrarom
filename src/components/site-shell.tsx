@@ -6,7 +6,7 @@ function Brand({ name }: { name: string }) {
   return <a className="brand block shrink-0" href="/" aria-label={name + " · Главная"} />;
 }
 
-export function Header({ settings, active }: { settings: SiteSettings; active?: "catalog" | "cafe" | "contacts" }) {
+export function Header({ settings, active }: { settings: SiteSettings; active?: "catalog" | "cafe" | "contacts" | "news" }) {
   return (
     <header id="top" className="relative flex items-center justify-between">
       <Brand name={settings.name} />
@@ -14,7 +14,7 @@ export function Header({ settings, active }: { settings: SiteSettings; active?: 
         <a aria-current={active === "catalog" ? "page" : undefined} href={links.catalog}>Каталог</a>
         <a href={links.about}>О салоне</a>
         <a href={links.gallery}>Галерея</a>
-        <a href={links.news}>Новости</a>
+        <a aria-current={active === "news" ? "page" : undefined} href={links.news}>Новости</a>
         <a aria-current={active === "contacts" ? "page" : undefined} href={links.contacts}>Контакты</a>
         <a className="mobile-market" href={settings.market} target="_blank" rel="noopener">Наши лоты на Мешке</a>
       </Navigation>

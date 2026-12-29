@@ -3,7 +3,8 @@ import { site } from "@/data";
 import { links } from "@/components/links";
 import { ProductGrid, price } from "@/components/products";
 import { Favorite } from "@/components/favorites";
-import { Gallery, Share } from "./actions";
+import { Share } from "@/components/share";
+import { Gallery } from "./actions";
 
 type Props = { params: Promise<{ slug: string }> };
 

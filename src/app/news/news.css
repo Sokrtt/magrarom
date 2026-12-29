@@ -1,0 +1,59 @@
+.publications { padding-inline: var(--gutter); }
+.publications h1 { font-size: clamp(38px, 4.4vw, 82px); line-height: 1.04; letter-spacing: -.045em; margin: 24px 0 34px; }
+.publications em { color: var(--color-forest); font-style: normal; }
+.publications .image { aspect-ratio: 1.75; }
+.publications .label { margin-top: 15px; }
+.publications .link, .story-actions button {
+  display: inline-block;
+  padding-block: 6px;
+  color: var(--color-forest);
+  font-size: 16px;
+  border-bottom: 1px solid;
+  overflow-wrap: anywhere;
+}
+.news-index { margin-block: 4.4vw; }
+.news-index .news { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4vw; }
+.news-index h2 { font-size: clamp(22px, 2.1vw, 38px); letter-spacing: -.025em; line-height: 1.12; }
+.news-index a:hover h2 { color: #87551e; }
+
+.publications .layout {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: 4vw;
+  background: var(--color-sand);
+  color: #202028;
+  border-radius: 22px;
+}
+.publications .copy { padding: 4vw 5vw; }
+.publications .eyebrow { font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--color-forest); }
+.publications .copy h2 {
+  margin: 18px 0;
+  font-size: clamp(31px, 3vw, 64px);
+  font-weight: 500;
+  letter-spacing: -.055em;
+}
+.publications p { font-size: 18px; line-height: 1.6; margin: 16px 0 24px; }
+.publications .copy p { max-width: 54ch; }
+
+.story { max-width: 830px; margin: 40px auto 70px; overflow-wrap: anywhere; }
+.story > a { color: var(--color-forest); }
+.story > a:hover { text-decoration: underline; }
+.story h1 { font-size: clamp(36px, 4.6vw, 78px); margin: 1.5vw 0 2.4vw; }
+.story h2 { font-size: clamp(24px, 2vw, 34px); font-weight: 500; letter-spacing: -.04em; }
+.story p { font-size: 21px; }
+
+@media (min-width: 761px) and (max-width: 960px) {
+  .publications .copy { padding: 20px; }
+  .publications .copy p { font-size: 16px; }
+}
+@media (max-width: 760px) {
+  .news-index { margin-block: 36px; }
+  .news-index h1 { font-size: 34px; }
+  .news-index .news { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .news-index .label { margin-top: 14px; }
+  .publications .layout { grid-template-columns: minmax(0, 1fr); margin-block: 30px; }
+  .publications .copy { padding: 28px var(--gutter); }
+  .publications .copy p { font-size: 17px; }
+  .story h1 { margin: 14px 0 20px; }
+  .story .label { margin-top: 10px; }
+  .story p { font-size: 18px; }
+}

@@ -3,12 +3,9 @@ import { site } from "@/data";
 import { Header, Footer } from "@/components/site-shell";
 import { Collection } from "@/components/collection";
 import { Shelf } from "@/components/shelf";
-import { destination, links } from "@/components/links";
+import { NewsCard } from "@/components/news-card";
+import { links } from "@/components/links";
 import "./home.css";
-
-const dateFormat = new Intl.DateTimeFormat("ru-RU", {
-  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
-});
 
 export default async function Home() {
   const [settings, { products, categories, forHome, news, cafe }] = await Promise.all([
@@ -32,17 +29,7 @@ export default async function Home() {
           </section>
         </Collection>
         <Shelf title="Новости салона" news tools={<a href={links.news}>Все новости</a>}>
-          {news.map(article => (
-            <a key={article.id} href={destination("/news/" + article.id, "story-" + article.id)}>
-              <span className="mount relative block overflow-hidden">
-                <Image fill unoptimized src={article.image} alt="" className="object-cover" />
-              </span>
-              <time className="label" dateTime={article.date}>
-                {dateFormat.format(new Date(article.date)).replace(/\sг\.$/, "")}
-              </time>
-              <h3>{article.title}</h3>
-            </a>
-          ))}
+          {news.map(article => <NewsCard key={article.slug} article={article} heading="h3" />)}
         </Shelf>
         <div className="quick grid grid-cols-2">
           <a href={links.contacts}>Как добраться</a>

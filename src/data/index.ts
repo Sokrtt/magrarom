@@ -1,3 +1,4 @@
+import { cafeInvitation, news, publications, type NewsSummary, type Publication } from "./news";
 import { cafe, type CafeData } from "./cafe";
 import { products } from "./products";
 
@@ -44,12 +45,15 @@ export interface HomeData {
   products: Product[];
   categories: Category[];
   forHome: number[];
-  news: { id: number; title: string; date: string; image: string }[];
+  news: NewsSummary[];
   cafe: { title: string; description: string; image: string };
 }
 
 export interface SiteSource {
   getSettings(): Promise<SiteSettings>;
+  getNews(): Promise<NewsSummary[]>;
+  getPublication(slug: string): Promise<Publication | null>;
+  getCafeInvitation(): Promise<{ image: string; description: string }>;
   getCafe(): Promise<CafeData>;
   getCatalog(): Promise<Product[]>;
   getProduct(slug: string): Promise<{ item: ProductDetails; related: Product[] } | null>;
@@ -69,6 +73,15 @@ export const site: SiteSource = {
       branches,
       market: "https://meshok.net/info/2353438/lots",
     };
+  },
+  async getNews() {
+    return news;
+  },
+  async getPublication(slug) {
+    return publications.find(article => article.slug === slug) ?? null;
+  },
+  async getCafeInvitation() {
+    return cafeInvitation;
   },
   async getCafe() {
     return cafe;
@@ -98,11 +111,7 @@ export const site: SiteSource = {
         { name: "Для дома", icon: "box" },
       ],
       forHome: [12, 3, 14, 9, 11, 0, 13, 4],
-      news: [
-        { id: 0, title: "Европейский фарфор в салоне", date: "2025-12-14", image: "/demo/tea.webp" },
-        { id: 1, title: "Новое пространство салона", date: "2025-08-31", image: "/demo/salon.webp" },
-        { id: 2, title: "Летние напитки в кофейне", date: "2025-05-22", image: "/demo/drinks.webp" },
-      ],
+      news: news.slice(0, 3),
       cafe: {
         title: cafe.title,
         description: "Кофе, чай и сезонные напитки на Ленина, 22",
