@@ -1,0 +1,62 @@
+"use client";
+
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import type { Product } from "@/data";
+
+const favoritesKey = "antikvar-picks";
+const Favorites = createContext<{ saved: number[]; toggle: (id: number) => void } | null>(null);
+
+export function useFavorites() {
+  const value = useContext(Favorites);
+  if (!value) throw new Error("Не найден провайдер избранного");
+  return value;
+}
+
+export function FavoritesProvider({ children }: { children: ReactNode }) {
+  const [saved, setSaved] = useState<number[]>([]);
+  useEffect(() => {
+    function restore() {
+      try {
+        const ids: unknown = JSON.parse(localStorage.getItem(favoritesKey) ?? "[]");
+        if (Array.isArray(ids)) setSaved(ids.filter(Number.isInteger));
+      } catch {
+        // При блокировке хранилища избранное доступно до перезагрузки.
+      }
+    }
+    restore();
+    window.addEventListener("storage", restore);
+    return () => window.removeEventListener("storage", restore);
+  }, []);
+
+  function toggle(id: number) {
+    const next = saved.includes(id) ? saved.filter(value => value !== id) : [...saved, id];
+    setSaved(next);
+    try {
+      localStorage.setItem(favoritesKey, JSON.stringify(next));
+    } catch {
+      // Список остаётся доступен в памяти.
+    }
+  }
+
+  return <Favorites.Provider value={{ saved, toggle }}>{children}</Favorites.Provider>;
+}
+
+export function Heart() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 21 3.5 12C-2 5 7 0 12 6 17 0 26 5 20.5 12Z" />
+    </svg>
+  );
+}
+
+export function Favorite({ item }: { item: Pick<Product, "id" | "name"> }) {
+  const { saved, toggle } = useFavorites();
+  const active = saved.includes(item.id);
+  return (
+    <button className="save absolute grid place-items-center"
+      aria-label={"Избранное · " + item.name}
+      aria-pressed={active} onClick={() => toggle(item.id)}>
+      <Heart />
+    </button>
+  );
+}

@@ -1,12 +1,97 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
 
 @theme {
-  --color-paper: #faf7ef;
-  --color-ink: #30271f;
-  --font-serif: Georgia, "Times New Roman", serif;
+  --color-paper: #fff;
+  --color-ink: #1c1c23;
+  --color-forest: #215649;
+  --color-sand: #f5f1ea;
+  --color-mint: #e1f1ea;
+  --font-sans: "Helvetica Neue", Arial, sans-serif;
 }
 
 body {
+  --gutter: 4.2vw;
   background: var(--color-paper);
   color: var(--color-ink);
+  font: 17px var(--font-sans);
 }
+button, select { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
+header, footer { padding-inline: var(--gutter); color: #1b1b20; }
+header { gap: 1.6vw; padding-block: 17px; border-bottom: 1px solid #eee; }
+.brand {
+  width: clamp(146px, 15vw, 230px);
+  aspect-ratio: 3.58;
+  background: url("/brand.png") center / 100% auto no-repeat;
+}
+.navigation { margin-inline: auto; }
+.navigation button, .mobile-market { display: none; }
+header nav, header .market { font-size: clamp(14px, 1.15vw, 19px); }
+header nav { display: flex; gap: 2.5vw; }
+header .market { background: var(--color-sand); padding: 10px 16px; border-radius: 30px; }
+nav a:hover, footer a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.coffeeLink {
+  gap: 7px;
+  padding: 10px 15px;
+  border-radius: 22px;
+  background: var(--color-mint);
+  color: #125541;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.coffeeLink:hover { background: #bdedd8; }
+.coffeeLink svg { width: 20px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
+.label { display: block; color: #747580; font-size: 14px; margin-bottom: 6px; }
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 30px;
+  font-size: 15px;
+  border-block: 1px solid #eee;
+}
+footer div { display: grid; gap: 14px; }
+footer .brand { width: 165px; }
+
+@media (min-width: 761px) and (max-width: 980px) {
+  header nav { gap: 10px; font-size: 12px; }
+  header .market { font-size: 0; padding: 9px; }
+  header .market::before { content: "Мешок"; font-size: 12px; }
+  .coffeeLink { padding: 8px; font-size: 13px; }
+}
+@media (max-width: 760px) {
+  header { gap: 12px; padding-block: 12px; z-index: 5; }
+  header .brand { width: clamp(122px, 39vw, 175px); }
+  header .market, header nav { display: none; }
+  .navigation { order: 4; margin: 0; }
+  .navigation button, .mobile-market { display: block; }
+  .navigation button { padding: 9px; margin: -9px; }
+  .navigation button svg { width: 18.5px; }
+  .navigation button[aria-expanded="true"] + nav {
+    display: grid;
+    position: absolute;
+    inset: 100% 0 auto;
+    background: white;
+    padding: 18px var(--gutter);
+    gap: 20px;
+    font-size: 19px;
+    border-bottom: 1px solid #eee;
+  }
+  .coffeeLink { margin-left: auto; font-size: 13px; padding: 7px 10px; gap: 5px; }
+  .coffeeLink svg { width: 17px; }
+  .label { font-size: 12px; margin-bottom: 4px; }
+  footer { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; font-size: 13px; padding-block: 22px; }
+  footer div { gap: 10px; }
+  footer div:first-child, footer div:last-child { grid-column: span 2; }
+  footer div:last-child { display: flex; justify-content: space-between; }
+}
+
+.mount { border-radius: 15px; background: #f5f5f6; }
+.name { font-size: clamp(16px, 1.35vw, 26px); font-weight: 450; line-height: 1.2; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.price { margin-top: auto; padding-top: 10px; color: #191921; font-size: 16px; font-weight: 550; }
+.save { top: 8px; right: 8px; background: #fffffff5; border-radius: 50%; color: #25252b; width: 32px; height: 32px; }
+.save svg { width: 18px; height: 21px; stroke: currentColor; stroke-width: 1.55; fill: none; }
+.save[aria-pressed="true"] svg { fill: var(--color-forest); stroke: var(--color-forest); }
