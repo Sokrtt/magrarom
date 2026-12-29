@@ -22,12 +22,21 @@ export interface Category {
   icon: "porcelain" | "camera" | "silver" | "coins" | "enamel" | "box";
 }
 
+const city = "Омск";
+const branches = ["ул. Ленина, 22", "ул. Интернациональная, 35"].map(address => {
+  const destination = encodeURIComponent(city + ", " + address);
+  return {
+    address,
+    map: "https://yandex.ru/maps/?text=" + destination,
+    route: "https://yandex.ru/maps/?rtext=~" + destination,
+  };
+});
+
 export interface SiteSettings {
   name: string;
   description: string;
   city: string;
-  address: string;
-  map: string;
+  branches: { address: string; map: string; route: string }[];
   market: string;
 }
 
@@ -56,9 +65,8 @@ export const site: SiteSource = {
     return {
       name: "АнтикварЪ",
       description: "Антикварный салон и кофейня в Омске",
-      city: "Омск",
-      address: "ул. Ленина, 22",
-      map: "https://yandex.ru/maps/?text=Омск%20Ленина%2022",
+      city,
+      branches,
       market: "https://meshok.net/info/2353438/lots",
     };
   },

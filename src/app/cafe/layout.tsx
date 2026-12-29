@@ -7,7 +7,7 @@ export default async function CafeLayout({ children }: { children: ReactNode }) 
   const settings = await site.getSettings();
   return (
     <>
-      <Header settings={settings} cafe />
+      <Header settings={settings} active="cafe" />
       <main className="cafe">{children}</main>
       <Footer settings={settings} />
     </>

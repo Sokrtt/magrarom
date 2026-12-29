@@ -1,5 +1,3 @@
-header nav a[aria-current] { color: var(--color-forest); border-bottom: 1px solid; padding-block: 6px; }
-header nav:has(a[aria-current]) { align-items: center; }
 .catalog { padding-inline: var(--gutter); }
 .crumb { padding: 30px 0 5px; font-size: 14px; color: var(--color-forest); }
 .crumb a:hover, .item-actions > * { text-decoration: underline; text-underline-offset: 4px; }

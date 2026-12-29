@@ -10,5 +10,5 @@ export const links = {
   news: destination("/news", "news"),
   gallery: destination("/gallery", "gallery"),
   about: destination("/about", "about"),
-  contacts: destination("/contacts", "visit"),
+  contacts: "/contacts",
 };

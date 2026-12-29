@@ -35,7 +35,7 @@ export default async function ProductPage({ params }: Props) {
           <details>
             <summary>Осмотр предмета</summary>
             <p>Артикул {item.sku} · {sold ? "Продано" : item.status === "available" ? "В наличии" : "Наличие уточняйте в салоне"}</p>
-            {!sold && <p>Перед визитом уточните наличие, размеры и состояние предмета в салоне на Ленина, 22.</p>}
+            {!sold && <p>Перед визитом уточните, в каком филиале можно осмотреть предмет, его размеры и состояние.</p>}
             <div className="item-actions flex flex-wrap gap-4">
               <Favorite text item={{ id: item.id, name: item.name }} />
               <Share />

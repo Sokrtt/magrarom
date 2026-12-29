@@ -7,7 +7,7 @@ export default async function CatalogLayout({ children }: { children: ReactNode 
   const settings = await site.getSettings();
   return (
     <>
-      <Header settings={settings} catalog />
+      <Header settings={settings} active="catalog" />
       <main className="catalog">{children}</main>
       <Footer settings={settings} />
     </>
