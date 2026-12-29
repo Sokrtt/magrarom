@@ -58,10 +58,6 @@ header nav:has(a[aria-current]) { align-items: center; }
 .detail summary { cursor: pointer; }
 .item-actions { overflow-wrap: anywhere; }
 .related { margin-block: 4.4vw; }
-.tools { gap: 24px; padding: 3vw 0 2vw; }
-.tools h2 { font-size: clamp(31px, 3vw, 64px); font-weight: 500; letter-spacing: -.055em; }
-.tools::before { content: ""; flex: 1; border-top: 1px solid #c5b495; order: 1; }
-.tools a { order: 2; padding-block: 6px; font-size: 16px; border-bottom: 1px solid; color: var(--color-forest); }
 .viewer { width: 100%; height: 100%; max-height: none; max-width: none; background: #171717; color: white; }
 .viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .viewer .zoom { width: 100%; height: 100%; cursor: zoom-in; }
@@ -86,8 +82,4 @@ body:has(.viewer[open]) { overflow: hidden; }
   .detail { grid-template-columns: minmax(0, 1fr); margin-top: 18px; }
   .detail .cta { padding: 12px 20px; }
   .related { margin-block: 36px; }
-  .tools { flex-wrap: wrap; gap: 9px; padding: 24px 0 16px; }
-  .tools::before { display: none; }
-  .tools h2 { flex: auto; font-size: clamp(23px, 6.6vw, 32px); }
-  .tools a { font-size: 12px; }
 }

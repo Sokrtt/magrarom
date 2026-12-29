@@ -1,0 +1,32 @@
+import Image from "next/image";
+import { site } from "@/data";
+import { links } from "@/components/links";
+import { Drinks } from "./drinks";
+
+export const metadata = { title: "Кофейня в салоне · АнтикварЪ" };
+
+export default async function CafePage() {
+  const [cafe, settings] = await Promise.all([site.getCafe(), site.getSettings()]);
+  return (
+    <>
+      <div className="layout grid items-center overflow-hidden">
+        <div className="brew relative">
+          <Image unoptimized fill loading="eager" src={cafe.image} alt="" className="object-cover" />
+        </div>
+        <div className="copy">
+          <div className="eyebrow">{settings.name} · {settings.city}</div>
+          <h1>Кофейня <em>в салоне</em></h1>
+          <p>{cafe.description}</p>
+          <a className="cta" href={links.menu}>Смотреть меню</a>
+        </div>
+      </div>
+      <section className="menu-section">
+        <div className="tools flex items-center">
+          <h2>Меню</h2>
+          <a className="link" href={links.contacts}>Как добраться</a>
+        </div>
+        <Drinks cafe={cafe} heading="h3" />
+      </section>
+    </>
+  );
+}

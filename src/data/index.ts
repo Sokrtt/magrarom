@@ -1,3 +1,4 @@
+import { cafe, type CafeData } from "./cafe";
 import { products } from "./products";
 
 export interface Product {
@@ -40,6 +41,7 @@ export interface HomeData {
 
 export interface SiteSource {
   getSettings(): Promise<SiteSettings>;
+  getCafe(): Promise<CafeData>;
   getCatalog(): Promise<Product[]>;
   getProduct(slug: string): Promise<{ item: ProductDetails; related: Product[] } | null>;
   getHome(): Promise<HomeData>;
@@ -59,6 +61,9 @@ export const site: SiteSource = {
       map: "https://yandex.ru/maps/?text=Омск%20Ленина%2022",
       market: "https://meshok.net/info/2353438/lots",
     };
+  },
+  async getCafe() {
+    return cafe;
   },
   async getCatalog() {
     return products.map(summary);
@@ -91,9 +96,9 @@ export const site: SiteSource = {
         { id: 2, title: "Летние напитки в кофейне", date: "2025-05-22", image: "/demo/drinks.webp" },
       ],
       cafe: {
-        title: "Кофейня в салоне",
+        title: cafe.title,
         description: "Кофе, чай и сезонные напитки на Ленина, 22",
-        image: "/demo/coffee.webp",
+        image: cafe.image,
       },
     };
   },

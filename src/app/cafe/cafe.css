@@ -1,0 +1,58 @@
+.cafe .layout {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 4vw var(--gutter);
+  border-radius: 22px;
+  background: var(--color-mint);
+  color: #202028;
+}
+.cafe .brew { width: 100%; aspect-ratio: 2; align-self: stretch; }
+.cafe .copy { padding: 4vw 5vw; }
+.cafe .eyebrow { font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--color-forest); }
+.cafe h1 { font-size: clamp(38px, 4.4vw, 82px); margin: 24px 0 34px; letter-spacing: -.045em; line-height: 1.04; }
+.cafe .copy h1 { font-size: clamp(35px, 4.2vw, 80px); margin: 18px 0; }
+.cafe em { color: #145640; font-style: normal; }
+.cafe p { font-size: 18px; line-height: 1.6; margin: 16px 0 24px; max-width: 54ch; }
+.cafe .cta {
+  display: block;
+  width: max-content;
+  margin: 0;
+  padding: 1.1vw 1.65vw;
+  border-radius: 50px;
+  color: white;
+  background: var(--color-forest);
+  font-size: clamp(14px, 1.2vw, 20px);
+}
+.cafe .cta:hover { background: #163e33; }
+.cafe .menu-section { margin-block: 4.4vw; padding-inline: var(--gutter); }
+.cafe .menu-section > .link { display: inline-block; padding-block: 6px; border-bottom: 1px solid; font-size: 16px; color: var(--color-forest); }
+.cafe .menu {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4vw;
+  padding: 3vw;
+  background: #f1f8f4;
+  border-radius: 15px;
+}
+.cafe .menu :is(h2, h3) { font-size: clamp(22px, 2vw, 42px); letter-spacing: -.03em; color: #205847; margin-bottom: 16px; }
+.cafe .item { font-size: clamp(17px, 1.45vw, 24px); gap: 12px; padding-block: 14px; }
+.cafe .item::after { content: ""; flex: 1; border-bottom: 1px dotted #b5c3c1; order: 1; }
+.cafe .item b { order: 2; font-size: 17px; font-weight: 400; white-space: nowrap; }
+.cafe small { font-size: 14px; line-height: normal; color: #756048; }
+.cafe .menu small { color: #526960; }
+.cafe .menu small:first-of-type { white-space: nowrap; }
+
+@media (min-width: 761px) and (max-width: 960px) {
+  .cafe .copy { padding: 20px; }
+  .cafe .copy p { font-size: 16px; }
+}
+@media (max-width: 760px) {
+  .cafe .layout { grid-template-columns: 1fr; margin-block: 30px; }
+  .cafe .copy { padding: 28px var(--gutter); }
+  .cafe .copy h1 { font-size: 35px; }
+  .cafe h1 { font-size: 34px; }
+  .cafe .copy p { font-size: 17px; }
+  .cafe .cta { padding: 12px 20px; font-size: 14px; }
+  .cafe .menu-section { margin-block: 36px; }
+  .cafe .menu { grid-template-columns: 1fr; padding: 22px 16px; }
+  .cafe .item { gap: 5px; }
+  .cafe .item b { font-size: 15px; }
+}

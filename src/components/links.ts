@@ -5,8 +5,8 @@ export function destination(path: string, screen: string) {
 
 export const links = {
   catalog: "/catalog",
-  cafe: destination("/cafe", "cafe"),
-  menu: destination("/cafe/menu", "menu"),
+  cafe: "/cafe",
+  menu: "/cafe/menu",
   news: destination("/news", "news"),
   gallery: destination("/gallery", "gallery"),
   about: destination("/about", "about"),

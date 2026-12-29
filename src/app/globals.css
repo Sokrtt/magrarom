@@ -40,7 +40,7 @@ nav a:hover, footer a:hover { text-decoration: underline; text-underline-offset:
   font-weight: 500;
   white-space: nowrap;
 }
-.coffeeLink:hover { background: #bdedd8; }
+.coffeeLink:hover, .coffeeLink[aria-current] { background: #bdedd8; }
 .coffeeLink svg { width: 20px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
 .label { display: block; color: #747580; font-size: 14px; margin-bottom: 6px; }
 footer {
@@ -95,3 +95,14 @@ footer .brand { width: 165px; }
 .save { top: 8px; right: 8px; background: #fffffff5; border-radius: 50%; color: #25252b; width: 32px; height: 32px; }
 .save svg { width: 18px; height: 21px; stroke: currentColor; stroke-width: 1.55; fill: none; }
 .save[aria-pressed="true"] svg { fill: var(--color-forest); stroke: var(--color-forest); }
+
+.tools { gap: 24px; padding: 3vw 0 2vw; }
+.tools h2 { font-size: clamp(31px, 3vw, 64px); font-weight: 500; letter-spacing: -.055em; }
+.tools::before { content: ""; flex: 1; border-top: 1px solid #c5b495; order: 1; }
+.tools a { order: 2; padding-block: 6px; font-size: 16px; border-bottom: 1px solid; color: var(--color-forest); }
+@media (max-width: 760px) {
+  .tools { flex-wrap: wrap; gap: 9px; padding: 24px 0 16px; }
+  .tools::before { display: none; }
+  .tools h2 { flex: auto; font-size: clamp(23px, 6.6vw, 32px); }
+  .tools a { font-size: 12px; }
+}
