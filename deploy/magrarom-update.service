@@ -1,0 +1,13 @@
+[Unit]
+Description=Обновление тестового сайта MAGRAROM
+After=network-online.target docker.service
+Wants=network-online.target
+ConditionPathExists=/var/www/magrarom/.env
+
+[Service]
+Type=oneshot
+WorkingDirectory=/var/www/magrarom
+ExecStart=/usr/bin/python3 -I /var/www/magrarom/update-staging.py
+Environment=HOME=/root
+UMask=0077
+TimeoutStartSec=15min

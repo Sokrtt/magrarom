@@ -1,6 +1,8 @@
 name: Сборка стенда MAGRAROM
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       architecture:
@@ -18,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: staging-image-${{ inputs.architecture }}
+  group: staging-image-${{ inputs.architecture || 'amd64' }}
   cancel-in-progress: false
 
 jobs:
@@ -35,7 +37,7 @@ jobs:
       SITE_ORIGIN: https://magrarom.sssklad.ru
     steps:
       - name: Разрешить публикацию только в существующий закрытый пакет
-        if: inputs.publish
+        if: github.event_name == 'push' || inputs.publish
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -58,7 +60,7 @@ jobs:
 
       - name: Задать имя образа
         env:
-          ARCH: ${{ inputs.architecture }}
+          ARCH: ${{ inputs.architecture || 'amd64' }}
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:staging-${GITHUB_SHA}-${ARCH}" >> "$GITHUB_ENV"
 
       - name: Настроить BuildKit
@@ -68,7 +70,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          platforms: linux/${{ inputs.architecture }}
+          platforms: linux/${{ inputs.architecture || 'amd64' }}
           load: true
           tags: ${{ env.IMAGE }}
           labels: |
@@ -77,8 +79,8 @@ jobs:
             NEXT_PUBLIC_SITE_ORIGIN=${{ env.SITE_ORIGIN }}
             NEXT_PUBLIC_SITE_INDEXABLE=false
             NEXT_PUBLIC_YANDEX_METRIKA_ID=
-          cache-from: type=gha,scope=staging-${{ inputs.architecture }}
-          cache-to: type=gha,mode=max,scope=staging-${{ inputs.architecture }}
+          cache-from: type=gha,scope=staging-${{ inputs.architecture || 'amd64' }}
+          cache-to: type=gha,mode=max,scope=staging-${{ inputs.architecture || 'amd64' }}
 
       - name: Проверить запуск, адреса и запрет индексации
         shell: bash
@@ -100,7 +102,7 @@ jobs:
 
       - name: Опубликовать проверенный образ
         id: publish
-        if: inputs.publish
+        if: github.event_name == 'push' || inputs.publish
         shell: bash
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -117,7 +119,7 @@ jobs:
   verify:
     name: Проверка GHCR — ${{ needs.image.outputs.reference }}
     needs: image
-    if: inputs.publish
+    if: github.event_name == 'push' || inputs.publish
     runs-on: ${{ inputs.architecture == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 10
     permissions:
