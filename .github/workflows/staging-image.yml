@@ -41,7 +41,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          # Отсутствующий пакет тоже возвращает 403 для анонимного запроса.
+          # Сам по себе отказ в анонимном доступе не подтверждает наличие пакета.
           gh api "users/$GITHUB_REPOSITORY_OWNER/packages/container/${GITHUB_REPOSITORY#*/}" \
             | jq -e '.visibility == "private"' || {
               echo "::error::Требуется существующий пакет Private с доступом для Actions"
@@ -49,7 +49,7 @@ jobs:
             }
           code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 \
             "https://ghcr.io/token?service=ghcr.io&scope=repository:${GITHUB_REPOSITORY,,}:pull")
-          [[ "$code" == 403 ]] || { echo "::error::Не подтверждён запрет открытого доступа (HTTP $code)"; exit 1; }
+          [[ "$code" == 401 || "$code" == 403 ]] || { echo "::error::Не подтверждён запрет открытого доступа (HTTP $code)"; exit 1; }
 
       - name: Получить исходники
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -72,7 +72,6 @@ jobs:
           load: true
           tags: ${{ env.IMAGE }}
           labels: |
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
           build-args: |
             NEXT_PUBLIC_SITE_ORIGIN=${{ env.SITE_ORIGIN }}
@@ -145,7 +144,7 @@ jobs:
             exit 1
           fi
           cat "$RUNNER_TEMP/anonymous.log"
-          grep -Eiq 'denied|unauthorized|forbidden|403' "$RUNNER_TEMP/anonymous.log"
+          grep -Eiq 'denied|unauthorized|forbidden|401|403' "$RUNNER_TEMP/anonymous.log"
 
       - name: Скачать по digest с правом чтения и запустить сайт
         shell: bash
