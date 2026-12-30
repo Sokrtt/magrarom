@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 
-export const origin = "https://magrarom.ru";
-export const indexable = process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_SITE_INDEXABLE === "true";
+const productionOrigin = "https://magrarom.ru";
+export const origin = new URL(process.env.NEXT_PUBLIC_SITE_ORIGIN || productionOrigin).origin;
+export const indexable = process.env.NODE_ENV === "production" && origin === productionOrigin
+  && process.env.NEXT_PUBLIC_SITE_INDEXABLE === "true";
 
 const pages = {
   "/": ["Антикварный салон и кофейня в Омске", "Новые поступления антиквариата и винтажа, выбор салона, кофейня и новости салона «АнтикварЪ».", "room"],

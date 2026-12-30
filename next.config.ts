@@ -10,6 +10,12 @@ const config: NextConfig = {
     }));
   },
   output: "standalone",
+  async headers() {
+    return ["/demo/:path*", "/omsk/:path*", "/brand.png", "/omsk-centre.svg"].map(source => ({
+      source,
+      headers: [{ key: "Cache-Control", value: "private, max-age=3600, must-revalidate" }],
+    }));
+  },
   devIndicators: false,
   poweredByHeader: false,
 };

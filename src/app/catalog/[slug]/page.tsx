@@ -10,6 +10,10 @@ import { Gallery } from "./actions";
 
 type Props = { params: Promise<{ slug: string }> };
 
+export async function generateStaticParams() {
+  return (await site.getCatalog()).map(({ slug }) => ({ slug }));
+}
+
 export async function generateMetadata({ params }: Props) {
   const product = await site.getProduct((await params).slug);
   if (!product) notFound();
