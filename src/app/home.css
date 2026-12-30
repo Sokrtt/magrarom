@@ -6,32 +6,6 @@
 .finder input:focus { outline: none; }
 .finder input { height: 46px; padding: 14px 0; width: 100%; min-width: 0; font-size: 16px; color: #1c1c23; }
 .finder input::placeholder { color: #666; }
-.sections { grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-bottom: 26px; }
-.sections a {
-  text-decoration: none;
-  --glaze: #d7e5dc;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 13px 5px 12px;
-  border-radius: 16px;
-  background: var(--color-sand);
-  color: #24222b;
-  font-size: clamp(13px, 1.12vw, 18px);
-  font-weight: 500;
-}
-.sections a:hover { box-shadow: inset 0 0 0 1px var(--color-forest); }
-.sections a.all { --glaze: #558477; background: var(--color-forest); color: white; }
-.sections svg {
-  width: 38px; height: 38px;
-  fill: none; stroke: #34584e; stroke-width: 1.75;
-  stroke-linecap: round; stroke-linejoin: round;
-}
-.sections .fav svg { height: 30px; margin: 4px; stroke-width: 1.4; }
-.sections .all svg { stroke: white; }
-
 .shelf { margin: 28px 0 36px; }
 .results { min-height: 36px; gap: 12px; margin-bottom: 17px; }
 .results h2 {

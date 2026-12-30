@@ -1,7 +1,7 @@
 import { selection } from "./selection";
 import { cafeInvitation, news, publications, type NewsSummary, type Publication } from "./news";
 import { cafe, type CafeData } from "./cafe";
-import { gallery, type GalleryPhoto } from "./gallery";
+import { gallery, lenina, international, type Album } from "./gallery";
 import { products } from "./products";
 
 export interface Product {
@@ -28,12 +28,12 @@ export interface Category {
 
 const city = "Омск";
 const branches = [
-  { address: "ул. Ленина, 22", image: "/demo/salon.webp" },
-  { address: "ул. Интернациональная, 35", image: "/demo/room.webp" },
-].map(({ address, image }) => {
+  { address: "ул. Ленина, 22", album: lenina, cafe: true, point: "73.377246,54.979758" },
+  { address: "ул. Интернациональная, 35", album: international, cafe: false, point: "73.369432,54.991364" },
+].map(({ address, ...details }) => {
   const destination = encodeURIComponent(city + ", " + address);
   return {
-    address, image,
+    address, ...details,
     map: "https://yandex.ru/maps/?text=" + destination,
     route: "https://yandex.ru/maps/?rtext=~" + destination,
   };
@@ -43,7 +43,17 @@ export interface SiteSettings {
   name: string;
   description: string;
   city: string;
-  branches: { address: string; image: string; map: string; route: string }[];
+  branches: {
+    address: string;
+    cafe: boolean;
+    album: Album;
+    directions?: Album;
+    hours?: string;
+    phone?: string;
+    map: string;
+    route: string;
+    point: string;
+  }[];
   market: string;
 }
 
@@ -56,6 +66,7 @@ export interface HomeData {
 }
 
 export interface SalonInfo {
+  postcards: string;
   description: string;
   image: string;
 }
@@ -63,7 +74,7 @@ export interface SalonInfo {
 export interface SiteSource {
   getSalon(): Promise<SalonInfo>;
   getSettings(): Promise<SiteSettings>;
-  getGallery(): Promise<GalleryPhoto[]>;
+  getGallery(): Promise<Album[]>;
   getNews(): Promise<NewsSummary[]>;
   getPublication(slug: string): Promise<Publication | null>;
   getCafeInvitation(): Promise<{ image: string; description: string }>;
@@ -80,7 +91,8 @@ function summary({ id, slug, sku, name, category, priceKopecks, image, status }:
 export const site: SiteSource = {
   async getSalon() {
     return {
-      description: "На старой открытке можно узнать знакомую улицу, а на обороте найти несколько строк из чьей-то жизни. В наших салонах собирают открытки, монеты и фарфор. На Ленина, 22 можно ещё и выпить кофе.",
+      description: "Сначала у нас был антикварный салон. Однажды мы подумали, как приятно было бы задержаться здесь за чашкой кофе, среди старинных вещей. Так в салоне появилась кофейня.",
+      postcards: "/demo/15.webp",
       image: "/demo/drinks.webp",
     };
   },
@@ -94,7 +106,7 @@ export const site: SiteSource = {
     };
   },
   async getGallery() {
-    return gallery;
+    return gallery.filter(album => album.photos.length);
   },
   async getNews() {
     return news;

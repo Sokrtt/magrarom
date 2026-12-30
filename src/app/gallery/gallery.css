@@ -5,12 +5,25 @@
   letter-spacing: -.045em;
   line-height: 1.04;
 }
-.album { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 44px; }
+.album { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-bottom: 44px; }
 .album button { text-align: left; }
-.gallery .image { aspect-ratio: 1.75; border-radius: 15px; }
-.album .name { display: block; margin-top: 12px; font-size: clamp(17px, 1.5vw, 32px); }
+.album .image { aspect-ratio: 1.48; border-radius: 15px; }
+.album .name { display: block; font-size: clamp(17px, 1.5vw, 32px); }
 .album button:hover .name { color: var(--color-forest); }
 
+.album-caption, .album-count { display: flex; align-items: center; gap: 7px; }
+.album-caption { margin-top: 14px; justify-content: space-between; }
+.album-count { font-size: 15px; color: var(--color-forest); }
+.photo-count { font-size: 14px; margin-left: 12px; white-space: nowrap; }
+.photo-viewer .image { aspect-ratio: 1.75; border-radius: 15px; }
+.pictures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.pictures button { aspect-ratio: 1.35; border-radius: 14px; }
+.pictures.branch { gap: 8px; }
+.pictures.branch button { border-radius: 10px; }
+@media (max-width: 960px) {
+  .album { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pictures.strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 body:has(.photo-viewer[open]) { overflow: hidden; }
 .photo-viewer {
   width: min(92vw, 1000px, calc((100dvh - 148px) * 1.75 + 48px));

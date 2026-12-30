@@ -4,22 +4,24 @@ import { Dropdown } from "@/components/dropdown";
 
 import Image from "next/image";
 import { Images, ChevronLeft, ChevronRight, Maximize, Minimize, X } from "lucide-react";
-import { useRef, useState, type TouchEvent } from "react";
-import type { GalleryPhoto } from "@/data/gallery";
+import { useId, useRef, useState, type TouchEvent } from "react";
+import type { Album } from "@/data/gallery";
 
-export function PhotoAlbum({ photos }: { photos: GalleryPhoto[] }) {
+import "./gallery.css";
+
+export function PhotoAlbum({ albums, preview }: { albums: Album[]; preview?: "strip" | "branch" }) {
+  const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
-  const [album, setAlbum] = useState("");
+  const [album, setAlbum] = useState(0);
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
-  const albums = [...new Set(photos.map(photo => photo.album))];
-  const sequence = album ? photos.filter(photo => photo.album === album) : photos;
+  const sequence = albums[album].photos;
   const current = sequence[index];
 
-  function open(position: number) {
-    setAlbum("");
+  function open(group: number, position: number) {
+    setAlbum(group);
     setIndex(position);
     setExpanded(false);
     dialog.current?.showModal();
@@ -43,17 +45,31 @@ export function PhotoAlbum({ photos }: { photos: GalleryPhoto[] }) {
   const sizeLabel = expanded ? "Свернуть" : "На весь экран";
   return (
     <>
-      <div className="album grid">
-        {photos.map((photo, position) => (
-          <button key={photo.src} onClick={() => open(position)} aria-haspopup="dialog">
-            <span className="image mount relative block overflow-hidden">
+      {preview ? (
+        <div className={"pictures " + preview}>
+          {albums[0].photos.slice(0, 4).map((photo, position) => (
+            <button key={photo.src} className="relative overflow-hidden" aria-haspopup="dialog"
+              aria-label={albums[0].title + " · " + photo.title} onClick={() => open(0, position)}>
               <Image fill unoptimized src={photo.src} alt="" className="object-cover" />
-            </span>
-            <span className="name">{photo.title}</span>
-          </button>
-        ))}
-      </div>
-      <dialog ref={dialog} className="photo-viewer" aria-labelledby="photo-title" data-expanded={expanded}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="album grid">
+          {albums.map((group, i) => (
+            <button key={group.title} onClick={() => open(i, 0)} aria-haspopup="dialog">
+              <span className="image mount relative block overflow-hidden">
+                <Image fill unoptimized src={group.photos[0].src} alt="" className="object-cover" />
+              </span>
+              <span className="album-caption">
+                <span className="name">{group.title}</span>
+                <span className="album-count"><Images size={17} />{group.photos.length}<span className="sr-only"> фото</span></span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      <dialog ref={dialog} className="photo-viewer" aria-labelledby={titleId} data-expanded={expanded}
         onClick={event => {
           if (event.target === event.currentTarget && !expanded) dialog.current?.close();
         }}
@@ -66,16 +82,15 @@ export function PhotoAlbum({ photos }: { photos: GalleryPhoto[] }) {
       >
         <div className="photo-panel">
           <div className="photo-toolbar flex items-center">
-            <h2 id="photo-title" aria-live="polite" aria-atomic="true">
-              {current.title}<span className="sr-only">, {index + 1} из {sequence.length}</span>
+            <h2 id={titleId} aria-live="polite" aria-atomic="true">
+              {current.title}<span className="photo-count">{index + 1} / {sequence.length}</span>
             </h2>
             {albums.length > 1 && (
-              <Dropdown label="Выбрать альбом" icon={<Images size={20} />} value={album}
-                options={[["", "Все фотографии"], ...albums.map((name): [string, string] => [name, name])]}
+              <Dropdown label="Выбрать альбом" icon={<Images size={20} />} value={String(album)}
+                options={albums.map((group, i) => [String(i), group.title])}
                 onChange={value => {
-                  const next = value ? photos.filter(photo => photo.album === value) : photos;
-                  setIndex(Math.max(0, next.indexOf(current)));
-                  setAlbum(value);
+                  setIndex(0);
+                  setAlbum(Number(value));
                 }} />
             )}
             <button aria-label={sizeLabel} title={sizeLabel} onClick={() => setExpanded(!expanded)}>
@@ -92,7 +107,7 @@ export function PhotoAlbum({ photos }: { photos: GalleryPhoto[] }) {
             onTouchEnd={swipe}
           >
             <Image fill unoptimized src={current.src} alt={current.alt}
-              className={expanded ? "object-contain" : "object-cover"} />
+              className="object-contain" />
             {sequence.length > 1 && (
               <>
                 <button className="photo-prev" aria-label="Предыдущая фотография" onClick={() => move(-1)}>
