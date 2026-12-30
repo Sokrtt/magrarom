@@ -16,7 +16,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 concurrency:
   group: staging-image-${{ inputs.architecture }}
@@ -26,10 +25,32 @@ jobs:
   image:
     if: github.ref == 'refs/heads/main'
     runs-on: ${{ inputs.architecture == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      reference: ${{ steps.publish.outputs.reference }}
     timeout-minutes: 25
     env:
       SITE_ORIGIN: https://magrarom.sssklad.ru
     steps:
+      - name: Разрешить публикацию только в существующий закрытый пакет
+        if: inputs.publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # Отсутствующий пакет тоже возвращает 403 для анонимного запроса.
+          gh api "users/$GITHUB_REPOSITORY_OWNER/packages/container/${GITHUB_REPOSITORY#*/}" \
+            | jq -e '.visibility == "private"' || {
+              echo "::error::Требуется существующий пакет Private с доступом для Actions"
+              exit 1
+            }
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 \
+            "https://ghcr.io/token?service=ghcr.io&scope=repository:${GITHUB_REPOSITORY,,}:pull")
+          [[ "$code" == 403 ]] || { echo "::error::Не подтверждён запрет открытого доступа (HTTP $code)"; exit 1; }
+
       - name: Получить исходники
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -79,6 +100,7 @@ jobs:
           echo "Проверен образ \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Опубликовать проверенный образ
+        id: publish
         if: inputs.publish
         shell: bash
         env:
@@ -88,6 +110,57 @@ jobs:
           echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           trap 'docker logout ghcr.io' EXIT
           docker push "$IMAGE" | tee "$RUNNER_TEMP/push.log"
-          digest=$(awk '/digest: sha256:/ {print $3}' "$RUNNER_TEMP/push.log")
+          digest=$(sed -nE 's/.*digest: (sha256:[0-9a-f]{64}).*/\1/p' "$RUNNER_TEMP/push.log")
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "reference=${IMAGE%:*}@$digest" >> "$GITHUB_OUTPUT"
           echo "\`MAGRAROM_IMAGE=${IMAGE%:*}@$digest\`" >> "$GITHUB_STEP_SUMMARY"
+
+  verify:
+    name: Проверка GHCR — ${{ needs.image.outputs.reference }}
+    needs: image
+    if: inputs.publish
+    runs-on: ${{ inputs.architecture == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 10
+    permissions:
+      packages: read
+    env:
+      REFERENCE: ${{ needs.image.outputs.reference }}
+      DOCKER_CONFIG: ${{ github.workspace }}/.docker-check
+    steps:
+      - name: Подтвердить закрытую видимость опубликованного пакета
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "users/$GITHUB_REPOSITORY_OWNER/packages/container/${GITHUB_REPOSITORY#*/}" \
+            | jq -e '.visibility == "private"'
+
+      - name: Проверить отказ при скачивании без авторизации
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p -m 700 "$DOCKER_CONFIG"
+          if docker pull "$REFERENCE" > "$RUNNER_TEMP/anonymous.log" 2>&1; then
+            echo "::error::Образ доступен без авторизации"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/anonymous.log"
+          grep -Eiq 'denied|unauthorized|forbidden|403' "$RUNNER_TEMP/anonymous.log"
+
+      - name: Скачать по digest с правом чтения и запустить сайт
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          docker pull "$REFERENCE"
+          docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$REFERENCE" | grep -Fx "$GITHUB_SHA"
+          docker run --pull=never -d --name pulled-site --init --memory 512m --cpus 0.75 \
+            -p 127.0.0.1:3100:3000 "$REFERENCE"
+          trap 'docker rm -f pulled-site; docker logout ghcr.io' EXIT
+          curl -fsS --retry 10 --retry-delay 1 --retry-all-errors --max-time 5 \
+            http://127.0.0.1:3100/robots.txt | grep -Fx 'Disallow: /'
+          curl -fsS http://127.0.0.1:3100/ -o "$RUNNER_TEMP/home.html"
+          grep -Fq 'rel="canonical" href="https://magrarom.sssklad.ru/"' "$RUNNER_TEMP/home.html"
