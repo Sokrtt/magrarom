@@ -3,6 +3,8 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import "./shelf.css";
+
 interface ShelfProps {
   title: string;
   count?: number;

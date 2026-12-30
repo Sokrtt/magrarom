@@ -26,10 +26,16 @@ function objects(...ids: number[]): GalleryPhoto[] {
 }
 
 // Демонстрационные подборки. Первый снимок служит обложкой.
-export const lenina = { title: "Салон на Ленина", photos: [salon, drinks, tea, coffee] };
-export const international = { title: "Салон на Интернациональной", photos: [room, ...objects(6, 9, 15)] };
+export const branchPhotos: Record<string, { album: Album; directions?: Album }> = {
+  lenina: {
+    album: { title: "Салон на Ленина", photos: [room, ...objects(6, 9, 15)] },
+  },
+  international: {
+    album: { title: "Салон на Интернациональной", photos: [salon, drinks, tea, coffee] },
+  },
+};
+
 export const gallery: Album[] = [
-  lenina, international,
   { title: "Кофейня", photos: [pour, coffee, drinks, tea] },
   { title: "Фарфор и эмаль", photos: [tea, ...objects(0, 4, 12, 2, 8)] },
   { title: "Техника прошлого", photos: objects(6, 1, 3, 7) },

@@ -1,8 +1,8 @@
 import { selection } from "./selection";
 import { cafeInvitation, news, publications, type NewsSummary, type Publication } from "./news";
 import { cafe, type CafeData } from "./cafe";
-import { gallery, lenina, international, type Album } from "./gallery";
-import { products } from "./products";
+import { gallery, branchPhotos, type Album } from "./gallery";
+import { products, omskAlbums } from "./products";
 
 export interface Product {
   id: number;
@@ -28,12 +28,12 @@ export interface Category {
 
 const city = "Омск";
 const branches = [
-  { address: "ул. Ленина, 22", album: lenina, cafe: true, point: "73.377246,54.979758" },
-  { address: "ул. Интернациональная, 35", album: international, cafe: false, point: "73.369432,54.991364" },
+  { address: "ул. Ленина, 22", id: "lenina", cafe: false, point: "73.377246,54.979758" },
+  { address: "ул. Интернациональная, 35", id: "international", cafe: true, point: "73.369432,54.991364" },
 ].map(({ address, ...details }) => {
   const destination = encodeURIComponent(city + ", " + address);
   return {
-    address, ...details,
+    address, ...details, ...branchPhotos[details.id],
     map: "https://yandex.ru/maps/?text=" + destination,
     route: "https://yandex.ru/maps/?rtext=~" + destination,
   };
@@ -44,6 +44,7 @@ export interface SiteSettings {
   description: string;
   city: string;
   branches: {
+    id: string;
     address: string;
     cafe: boolean;
     album: Album;
@@ -66,7 +67,7 @@ export interface HomeData {
 }
 
 export interface SalonInfo {
-  postcards: string;
+  albums: Product[];
   description: string;
   image: string;
 }
@@ -91,8 +92,8 @@ function summary({ id, slug, sku, name, category, priceKopecks, image, status }:
 export const site: SiteSource = {
   async getSalon() {
     return {
-      description: "Сначала у нас был антикварный салон. Однажды мы подумали, как приятно было бы задержаться здесь за чашкой кофе, среди старинных вещей. Так в салоне появилась кофейня.",
-      postcards: "/demo/15.webp",
+      description: "Сначала мы открыли антикварный салон. Потом нам захотелось, чтобы среди старинных вещей можно было устроиться за столиком и выпить чашку кофе. Так у нас появилась кофейня.",
+      albums: omskAlbums.map(summary),
       image: "/demo/drinks.webp",
     };
   },
@@ -106,7 +107,7 @@ export const site: SiteSource = {
     };
   },
   async getGallery() {
-    return gallery.filter(album => album.photos.length);
+    return [...branches.map(branch => branch.album), ...gallery].filter(album => album.photos.length);
   },
   async getNews() {
     return news;
@@ -155,7 +156,7 @@ export const site: SiteSource = {
       news: news.slice(0, 3),
       cafe: {
         title: cafe.title,
-        description: "Кофе, чай и сезонные напитки на Ленина, 22",
+        description: "Кофе, чай и сезонные напитки на Интернациональной, 35",
         image: cafe.image,
       },
     };

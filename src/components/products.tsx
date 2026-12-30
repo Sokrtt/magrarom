@@ -14,7 +14,7 @@ export function ProductCard({ item }: { item: Product }) {
     <div className="product relative grid">
       <a className="plate flex flex-col" href={"/catalog/" + item.slug}>
         <span className="mount relative block aspect-square overflow-hidden">
-          <Image unoptimized fill src={item.image} alt="" className="object-cover" />
+          <Image unoptimized fill src={item.image} alt="" className={item.category === "Альбомы" ? "object-contain" : "object-cover"} />
         </span>
         <span className="label">{item.category}</span>
         <span className="name">{item.name}</span>

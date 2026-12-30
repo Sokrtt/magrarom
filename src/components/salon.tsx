@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { PhotoAlbum } from "@/app/gallery/photo-album";
 import { site, type SiteSettings } from "@/data";
+import { ProductCard } from "./products";
+import { Shelf } from "./shelf";
 import { CategoryIcon } from "./category-icon";
 import { Locations } from "./structured-data";
 import { links } from "./links";
@@ -36,28 +38,23 @@ async function About({ settings }: { settings: SiteSettings }) {
           ))}
         </div>
       </section>
-      <div className="salon-stories">
-        <section>
-          <div className="relative">
-            <Image fill unoptimized src={salon.postcards} alt="Открытки с видами города" className="object-cover" />
-          </div>
-          <div className="salon-copy">
-            <h2>Омск на открытках</h2>
-            <p>Узнаёте знакомую улицу? В серии «Город Омск на почтовых открытках» можно разглядеть старые вывески, фасады и прохожих.</p>
-            <a className="salon-link" href={links.catalog + "?category=" + encodeURIComponent("Открытки")}>Смотреть открытки</a>
-          </div>
-        </section>
-        <section>
-          <div className="relative">
-            <Image fill unoptimized src={home.cafe.image} alt="Капучино в фарфоровой чашке" className="object-cover" />
-          </div>
-          <div className="salon-copy">
-            <h2>Кофейня в салоне</h2>
-            <p>На Ленина, 22 можно сделать паузу в прогулке по Омску. Выберите столик среди старинных вещей и закажите кофе или чай.</p>
-            <a className="salon-link" href={links.menu}>Меню кофейни</a>
-          </div>
-        </section>
-      </div>
+      <section className="salon-coffee">
+        <div className="salon-copy">
+          <h2>Кофейня на Интернациональной</h2>
+          <p>За кофе и чаем приходите в нашу кофейню на Интернациональной, 35. В салоне на Ленина, 22 мы тоже можем приготовить вам кофе.</p>
+          <a className="salon-link" href={links.menu}>Меню кофейни</a>
+        </div>
+        <div className="relative">
+          <Image fill unoptimized src={home.cafe.image} alt="Капучино в фарфоровой чашке" className="object-cover" />
+        </div>
+      </section>
+      {salon.albums.length > 0 && (
+        <Shelf title="Омск на открытках" tools={
+          <a href={links.catalog + "?category=" + encodeURIComponent("Альбомы")}>Все альбомы</a>
+        }>
+          {salon.albums.map(item => <ProductCard key={item.id} item={item} />)}
+        </Shelf>
+      )}
       <section>
         <div className="tools flex items-center">
           <h2>Загляните к нам</h2>
@@ -82,7 +79,7 @@ function Contacts({ settings }: { settings: SiteSettings }) {
           const guide = branch.directions?.photos.length ? branch.directions : null;
           const album = guide ?? branch.album;
           return (
-            <section key={branch.address}>
+            <section key={branch.id}>
               <div className="eyebrow">{branch.cafe ? "Салон и кофейня" : "Антикварный салон"}</div>
               <h2>{branch.address}</h2>
               {branch.hours && <p>{branch.hours}</p>}

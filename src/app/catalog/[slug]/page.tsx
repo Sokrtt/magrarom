@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props) {
   const product = await site.getProduct((await params).slug);
   if (!product) notFound();
   const { item } = product;
-  return metadataFor("/catalog/" + item.slug, item.name + " " + item.sku, item.description, item.image);
+  return metadataFor("/catalog/" + item.slug, item.sku.startsWith("WP-") ? item.name : item.name + " " + item.sku, item.description, item.image);
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -29,8 +29,8 @@ export default async function ProductPage({ params }: Props) {
     <>
       <Breadcrumbs section="catalog" title={item.name} path={path} />
       <Schema data={{
-        "@type": "Product", name: item.name, sku: item.sku, description: item.description,
-        image: origin + item.image, category: item.category, url: origin + path,
+        "@type": "Product", name: item.name, sku: item.sku.startsWith("WP-") ? undefined : item.sku, description: item.description,
+        image: [item.image, ...(item.otherImages ?? [])].map(src => origin + src), category: item.category, url: origin + path,
         offers: item.priceKopecks === null || sold ? undefined : {
           "@type": "Offer", price: item.priceKopecks / 100, priceCurrency: "RUB", url: origin + path,
         },
@@ -48,7 +48,7 @@ export default async function ProductPage({ params }: Props) {
           <a className="cta" href={links.contacts}>Как добраться</a>
           <details>
             <summary>Осмотр предмета</summary>
-            <p>Артикул {item.sku} · {sold ? "Продано" : item.status === "available" ? "В наличии" : "Наличие уточняйте в салоне"}</p>
+            <p>{!item.sku.startsWith("WP-") && "Артикул " + item.sku + " · "}{sold ? "Продано" : item.status === "available" ? "В наличии" : "Наличие уточняйте в салоне"}</p>
             {!sold && <p>Перед визитом уточните, в каком филиале можно осмотреть предмет, его размеры и состояние.</p>}
             <div className="item-actions flex flex-wrap gap-4">
               <Favorite text item={{ id: item.id, name: item.name }} />

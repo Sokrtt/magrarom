@@ -18,13 +18,13 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
     <div>
       <button className="large mount relative block w-full aspect-square overflow-hidden"
         aria-label="Увеличить фото" onClick={() => viewer.current?.showModal()}>
-        <Image src={images[index]} alt={name} fill unoptimized loading="eager" className="object-cover" />
+        <Image src={images[index]} alt={name} fill unoptimized loading="eager" className="object-contain" />
       </button>
       {images.length > 1 && (
         <div className="flex flex-wrap gap-2 mt-3">
           {images.map((src, i) => (
-            <button key={src} onClick={() => setIndex(i)} aria-pressed={i === index}>
-              <Image src={src} alt={"Фото " + (i + 1)} width={60} height={60} unoptimized />
+            <button key={src} className="thumb" onClick={() => setIndex(i)} aria-pressed={i === index}>
+              <Image src={src} className="size-full object-contain" alt={"Фото " + (i + 1)} width={60} height={60} unoptimized />
             </button>
           ))}
         </div>

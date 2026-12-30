@@ -21,7 +21,7 @@ export function Breadcrumbs({ section, title, path }: { section: "catalog" | "ne
 }
 
 export function Locations({ settings, cafe = false }: { settings: SiteSettings; cafe?: boolean }) {
-  const branches = cafe ? settings.branches.slice(0, 1) : settings.branches;
+  const branches = cafe ? settings.branches.filter(branch => branch.cafe) : settings.branches;
   return branches.map(branch => (
     <Schema key={branch.address} data={{
       "@type": cafe ? "CafeOrCoffeeShop" : "LocalBusiness",
