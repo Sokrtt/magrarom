@@ -1,0 +1,93 @@
+name: Сборка стенда MAGRAROM
+
+on:
+  workflow_dispatch:
+    inputs:
+      architecture:
+        description: Архитектура сервера
+        type: choice
+        options: [amd64, arm64]
+        default: amd64
+        required: true
+      publish:
+        description: Опубликовать проверенный образ в GHCR
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: staging-image-${{ inputs.architecture }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ${{ inputs.architecture == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 25
+    env:
+      SITE_ORIGIN: https://magrarom.sssklad.ru
+    steps:
+      - name: Получить исходники
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Задать имя образа
+        env:
+          ARCH: ${{ inputs.architecture }}
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:staging-${GITHUB_SHA}-${ARCH}" >> "$GITHUB_ENV"
+
+      - name: Настроить BuildKit
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Собрать образ стенда
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/${{ inputs.architecture }}
+          load: true
+          tags: ${{ env.IMAGE }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_SITE_ORIGIN=${{ env.SITE_ORIGIN }}
+            NEXT_PUBLIC_SITE_INDEXABLE=false
+            NEXT_PUBLIC_YANDEX_METRIKA_ID=
+          cache-from: type=gha,scope=staging-${{ inputs.architecture }}
+          cache-to: type=gha,mode=max,scope=staging-${{ inputs.architecture }}
+
+      - name: Проверить запуск, адреса и запрет индексации
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name staging-check --init --memory 512m --cpus 0.75 \
+            -p 127.0.0.1:3100:3000 "$IMAGE"
+          trap 'docker logs staging-check; docker rm -f staging-check' EXIT
+          base=http://127.0.0.1:3100
+          curl -fsS --retry 10 --retry-delay 1 --retry-all-errors --max-time 5 \
+            "$base/robots.txt" | grep -Fx 'Disallow: /'
+          curl -fsS "$base/sitemap.xml" | grep -F "<loc>$SITE_ORIGIN/contacts</loc>"
+          for path in / /catalog /contacts /cafe/menu; do
+            curl -fsS "$base$path" -o "$RUNNER_TEMP/page.html"
+            grep -Fq 'name="robots" content="noindex' "$RUNNER_TEMP/page.html"
+            grep -Fq "rel=\"canonical\" href=\"$SITE_ORIGIN$path\"" "$RUNNER_TEMP/page.html"
+          done
+          echo "Проверен образ \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Опубликовать проверенный образ
+        if: inputs.publish
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          docker push "$IMAGE" | tee "$RUNNER_TEMP/push.log"
+          digest=$(awk '/digest: sha256:/ {print $3}' "$RUNNER_TEMP/push.log")
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "\`MAGRAROM_IMAGE=${IMAGE%:*}@$digest\`" >> "$GITHUB_STEP_SUMMARY"

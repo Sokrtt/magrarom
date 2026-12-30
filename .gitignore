@@ -11,3 +11,5 @@ next-env.d.ts
 *.pem
 *.key
 /PROMPT.md
+
+*.htpasswd
