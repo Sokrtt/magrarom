@@ -1,5 +1,7 @@
 "use client";
 
+import { Dropdown } from "@/components/dropdown";
+
 import Image from "next/image";
 import { Images, ChevronLeft, ChevronRight, Maximize, Minimize, X } from "lucide-react";
 import { useRef, useState, type TouchEvent } from "react";
@@ -56,7 +58,6 @@ export function PhotoAlbum({ photos }: { photos: GalleryPhoto[] }) {
           if (event.target === event.currentTarget && !expanded) dialog.current?.close();
         }}
         onKeyDown={event => {
-          if (event.target instanceof HTMLSelectElement) return;
           if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
             event.preventDefault();
             move(event.key === "ArrowRight" ? 1 : -1);
@@ -69,19 +70,13 @@ export function PhotoAlbum({ photos }: { photos: GalleryPhoto[] }) {
               {current.title}<span className="sr-only">, {index + 1} из {sequence.length}</span>
             </h2>
             {albums.length > 1 && (
-              <label className="relative" title="Выбрать альбом">
-                <Images size={20} />
-                <select aria-label="Выбрать альбом" className="absolute inset-0 w-full opacity-0"
-                  value={album} onChange={event => {
-                    const value = event.target.value;
-                    const next = value ? photos.filter(photo => photo.album === value) : photos;
-                    setIndex(Math.max(0, next.indexOf(current)));
-                    setAlbum(value);
-                  }}>
-                  <option value="">Все фотографии</option>
-                  {albums.map(name => <option key={name}>{name}</option>)}
-                </select>
-              </label>
+              <Dropdown label="Выбрать альбом" icon={<Images size={20} />} value={album}
+                options={[["", "Все фотографии"], ...albums.map((name): [string, string] => [name, name])]}
+                onChange={value => {
+                  const next = value ? photos.filter(photo => photo.album === value) : photos;
+                  setIndex(Math.max(0, next.indexOf(current)));
+                  setAlbum(value);
+                }} />
             )}
             <button aria-label={sizeLabel} title={sizeLabel} onClick={() => setExpanded(!expanded)}>
               {expanded ? <Minimize size={20} /> : <Maximize size={20} />}

@@ -1,5 +1,7 @@
 "use client";
 
+import { Dropdown } from "@/components/dropdown";
+
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Product } from "@/data";
@@ -58,27 +60,22 @@ export function Catalog({ products }: { products: Product[] }) {
         <input type="search" aria-label="Поиск по названию или артикулу" placeholder="Поиск по названию"
           defaultValue={params.get("q") || ""} onChange={event => update({ q: event.target.value })} />
         <span id="count" aria-live="polite">Найдено: {items.length}</span>
-        <select aria-label="Категория" value={favorites ? "favorites" : category}
-          onChange={event => {
-            const value = event.target.value;
-            update(value === "favorites" ? { favorites: "1", category: "" } : { category: value, favorites: "" });
-          }}>
-          <option value="">Все категории</option>
-          {categories.map(name => <option key={name}>{name}</option>)}
-          <option value="favorites">Избранное</option>
-        </select>
-        <select aria-label="Сортировка и цена" value={sort}
-          onChange={event => {
-            const value = event.target.value;
+        <Dropdown label="Категория" value={favorites ? "favorites" : category}
+          options={[
+            ["", "Все категории"],
+            ...categories.map((name): [string, string] => [name, name]),
+            ["favorites", "Избранное"],
+          ]}
+          onChange={value => update(value === "favorites" ? { favorites: "1", category: "" } : { category: value, favorites: "" })} />
+        <Dropdown label="Сортировка и цена" value={sort}
+          options={[
+            ["new", "По поступлению"], ["old", "Сначала старые"],
+            ["asc", "Сначала дешевле"], ["desc", "Сначала дороже"], ["price", "Диапазон цен…"],
+          ]}
+          onChange={value => {
             if (value === "price") setShowPrice(true);
             else update({ sort: value === "new" ? "" : value });
-          }}>
-          <option value="new">По поступлению</option>
-          <option value="old">Сначала старые</option>
-          <option value="asc">Сначала дешевле</option>
-          <option value="desc">Сначала дороже</option>
-          <option value="price">Диапазон цен…</option>
-        </select>
+          }} />
         {(showPrice || min || max) && (
           <div className="bounds">
             <input aria-label="Цена от" type="number" min="0" placeholder="Цена от, ₽" value={min}

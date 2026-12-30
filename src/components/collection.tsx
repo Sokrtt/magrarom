@@ -1,5 +1,7 @@
 "use client";
 
+import { Dropdown } from "@/components/dropdown";
+
 import { ProductCard } from "./products";
 import { Heart } from "./favorites";
 import { byPrice } from "@/data/sort";
@@ -47,13 +49,9 @@ export function Collection({ products, categories }: CollectionProps) {
         count={matches.length}
         resetKey={JSON.stringify([query, sort])}
         tools={
-          <div className="sort relative">
-            <ArrowUpDown size={17} className="pointer-events-none absolute" />
-            <select aria-label="Сортировка" value={sort} onChange={event => setSort(event.target.value)}>
-              <option value="new">По новизне</option>
-              <option value="asc">Сначала дешевле</option>
-              <option value="desc">Сначала дороже</option>
-            </select>
+          <div className="sort">
+            <Dropdown label="Сортировка" value={sort} onChange={setSort} icon={<ArrowUpDown size={17} />}
+              options={[["new", "По новизне"], ["asc", "Сначала дешевле"], ["desc", "Сначала дороже"]]} />
           </div>
         }
       >

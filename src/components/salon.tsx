@@ -1,7 +1,6 @@
 import { Locations } from "./structured-data";
 import Image from "next/image";
 import { site } from "@/data";
-import { BranchInfo } from "./branch-info";
 import { links } from "./links";
 import { Footer, Header } from "./site-shell";
 import "./salon.css";
@@ -34,7 +33,27 @@ export async function Salon({ page }: { page: "about" | "contacts" }) {
             </div>
           </section>
         )}
-        <BranchInfo city={settings.city} branches={settings.branches} heading={about ? "h2" : "h1"} />
+        {!about && <h1 className="sr-only">Контакты салона {settings.name}</h1>}
+        <div className="branches">
+          {settings.branches.map(branch => (
+            <section key={branch.address} className="layout grid items-center overflow-hidden">
+              <div className="copy">
+                <div className="eyebrow">В гостях у нас</div>
+                <h2 className="address">
+                  {settings.city}, <a href={branch.map} target="_blank" rel="noopener"
+                    aria-label={branch.address + " на Яндекс Картах"}>
+                    {branch.address.replace(/^ул\. /, "")}
+                  </a>
+                </h2>
+                <a className="link" data-route href={branch.route} target="_blank" rel="noopener"
+                  aria-label={"Построить маршрут — " + branch.address}>
+                  Построить маршрут
+                </a>
+              </div>
+              <Interior src={branch.image} />
+            </section>
+          ))}
+        </div>
       </main>
       <Footer settings={settings} />
     </>

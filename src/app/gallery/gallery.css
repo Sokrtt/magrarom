@@ -23,7 +23,7 @@ body:has(.photo-viewer[open]) { overflow: hidden; }
 .photo-panel { padding: 24px; }
 .photo-toolbar { min-height: 44px; margin-bottom: 16px; }
 .photo-toolbar h2 { flex: 1; font-size: 24px; overflow-wrap: anywhere; }
-.photo-viewer button, .photo-toolbar label {
+.photo-viewer button {
   display: grid;
   place-items: center;
   width: 44px;
@@ -31,8 +31,10 @@ body:has(.photo-viewer[open]) { overflow: hidden; }
   border-radius: 50%;
   flex-shrink: 0;
 }
-.photo-toolbar label:focus-within { outline: 2px solid currentColor; }
-.photo-toolbar button:hover, .photo-toolbar label:hover { background: var(--color-mint); color: var(--color-forest); }
+.photo-toolbar .dropdown-trigger { padding: 0; gap: 0; background: transparent; }
+.photo-toolbar .dropdown-trigger span, .photo-toolbar .caret { display: none; }
+.photo-toolbar .dropdown-trigger[aria-expanded=true] { background: var(--color-mint); color: var(--color-forest); }
+.photo-toolbar button:hover { background: var(--color-mint); color: var(--color-forest); }
 .photo-viewer .image { touch-action: pan-y pinch-zoom; }
 .photo-prev, .photo-next {
   position: absolute;
@@ -65,5 +67,5 @@ body:has(.photo-viewer[open]) { overflow: hidden; }
   .album { grid-template-columns: minmax(0, 1fr); }
   .album .name { font-size: 16px; }
   .photo-toolbar h2 { font-size: 18px; }
-  .photo-toolbar button, .photo-toolbar label { width: 36px; }
+  .photo-toolbar button { width: 36px; }
 }

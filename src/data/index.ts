@@ -27,10 +27,13 @@ export interface Category {
 }
 
 const city = "Омск";
-const branches = ["ул. Ленина, 22", "ул. Интернациональная, 35"].map(address => {
+const branches = [
+  { address: "ул. Ленина, 22", image: "/demo/salon.webp" },
+  { address: "ул. Интернациональная, 35", image: "/demo/room.webp" },
+].map(({ address, image }) => {
   const destination = encodeURIComponent(city + ", " + address);
   return {
-    address,
+    address, image,
     map: "https://yandex.ru/maps/?text=" + destination,
     route: "https://yandex.ru/maps/?rtext=~" + destination,
   };
@@ -40,7 +43,7 @@ export interface SiteSettings {
   name: string;
   description: string;
   city: string;
-  branches: { address: string; map: string; route: string }[];
+  branches: { address: string; image: string; map: string; route: string }[];
   market: string;
 }
 
