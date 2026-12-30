@@ -74,6 +74,18 @@ MAGRAROM_IMAGE=ghcr.io/sokrtt/magrarom@sha256:9fab874d1443ead7dd0d1764e3e534b45a
 
 [Задание AMD64](https://github.com/Sokrtt/magrarom/actions/runs/52667745888/job/162991290554) прошло за 1 мин 55 с. На основе cf4ed1d создана временная ветка с запуском по push, фиксированной архитектурой amd64, запретом доступа к пакетам и отключённой публикацией. Сборка, запуск контейнера, проверки robots.txt, sitemap, noindex и canonical завершились успешно. Шаг публикации пропущен. Ветка удалена. Ручной запуск из main, обработка входных параметров, ARM64 на GitHub и запись в GHCR этой проверкой не охвачены.
 
+### Закрытая публикация из GitHub Actions
+
+После выдачи репозиторию роли Write в Manage Actions access [запуск 52772581350](https://github.com/Sokrtt/magrarom/actions/runs/52772581350) завершился успешно. Временная ветка ci/private-dda68af на основе main (`dda68af`) задавала запуск по push, linux/amd64 и включённую публикацию. Исходники приложения и команды шагов не менялись. Тег образа содержит SHA проверочного коммита `a47fd9033538931bca84504646c733e86a1622f4`.
+
+[Сборка и публикация](https://github.com/Sokrtt/magrarom/actions/runs/52772581350/job/163340861295) заняли 90 секунд. [Второй раннер](https://github.com/Sokrtt/magrarom/actions/runs/52772581350/job/163341788495) за 18 секунд подтвердил Private и отказ без авторизации, скачал образ с packages: read по digest, сверил метку коммита и запустил контейнер. Проверки robots.txt и canonical главной прошли. Ручной запуск из main и доступ с VPS не проверялись.
+
+Проверенная ссылка для Compose на linux/amd64
+
+```sh
+MAGRAROM_IMAGE=ghcr.io/sokrtt/magrarom@sha256:95cb3fac81bdda949747cacaffe7a128deec9a436ef7c34cce9d247501ce3580
+```
+
 ## Стенд magrarom.sssklad.ru
 
 1. Проверить занятость имени и доступ к DNS. В зоне sssklad.ru создать запись A для magrarom на IPv4 VPS. Существующие записи dev и magrarom.ru оставить без изменений. Конфигурация рассчитана на IPv4. До добавления AAAA отдельно настроить и проверить IPv6 на прокси.
