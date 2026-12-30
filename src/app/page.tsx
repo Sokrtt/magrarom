@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/data/seo";
 import Image from "next/image";
 import { site } from "@/data";
 import { Header, Footer } from "@/components/site-shell";
@@ -7,6 +8,8 @@ import { NewsCard } from "@/components/news-card";
 import { links } from "@/components/links";
 import "./home.css";
 
+export const metadata = pageMetadata("/");
+
 export default async function Home() {
   const [settings, { products, categories, forHome, news, cafe }] = await Promise.all([
     site.getSettings(), site.getHome(),
@@ -15,7 +18,7 @@ export default async function Home() {
   return (
     <>
       <Header settings={settings} />
-      <main className="home">
+      <main id="main" tabIndex={-1} className="home">
         <Collection products={products} categories={categories} forHome={forHome}>
           <section className="promo">
             <div className="brew relative">

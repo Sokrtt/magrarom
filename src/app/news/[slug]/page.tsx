@@ -1,3 +1,5 @@
+import { metadataFor, origin } from "@/data/seo";
+import { Breadcrumbs, Schema } from "@/components/structured-data";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { PublicationDate } from "@/components/news-card";
@@ -14,7 +16,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const article = await site.getPublication((await params).slug);
   if (!article) notFound();
-  return { title: article.title + " · АнтикварЪ", description: article.description };
+  return metadataFor("/news/" + article.slug, article.title, article.description, article.image);
 }
 
 const eventDate = new Intl.DateTimeFormat("ru-RU", {
@@ -27,11 +29,16 @@ export default async function PublicationPage({ params }: Props) {
 
   return (
     <article className="story">
+      <Breadcrumbs section="news" title={article.title} path={"/news/" + article.slug} />
+      <Schema data={{
+        "@type": "Article", headline: article.title, description: article.description,
+        image: origin + article.image, datePublished: article.date, url: origin + "/news/" + article.slug,
+      }} />
       <a href={links.news}>Все новости</a>
       <PublicationDate date={article.date} />
       <h1>{article.title}</h1>
       <div className="image mount relative overflow-hidden">
-        <Image unoptimized fill loading="eager" src={article.image} alt="" className="object-cover" />
+        <Image unoptimized fill loading="eager" src={article.image} alt={article.imageAlt} className="object-cover" />
       </div>
       {article.event && (
         <p>

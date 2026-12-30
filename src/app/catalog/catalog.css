@@ -14,7 +14,7 @@
 .filters { margin-bottom: 26px; }
 .filters input, .filters select { background: #f6f6f8; border-radius: 24px; padding: 13px 18px; font-size: 16px; }
 .filters input { flex: 1; min-width: 160px; height: 44px; }
-.filters input::placeholder { color: #757575; }
+.filters input::placeholder { color: #666; }
 #count { font-size: 14px; color: #735d45; }
 .catalog-results { margin-bottom: 4vw; }
 .catalog-results nav [aria-current] { text-decoration: underline; color: var(--color-forest); }
@@ -24,6 +24,9 @@
 .product-grid .name { font-size: clamp(17px, 1.5vw, 32px); }
 .product-grid .price { margin-top: 0; }
 .product-grid .save:not([aria-pressed=true]) { opacity: 0; pointer-events: none; }
+@media (any-pointer: coarse) {
+  .product-grid .save:not([aria-pressed=true]) { opacity: 1; pointer-events: auto; }
+}
 .product-grid .product:hover .save, .product-grid .product:focus-within .save { opacity: 1; pointer-events: auto; }
 @media (prefers-reduced-motion: no-preference) {
   .product-grid .mount img { transition: transform .3s; }

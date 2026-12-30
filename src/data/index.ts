@@ -5,6 +5,7 @@ import { products } from "./products";
 
 export interface Product {
   id: number;
+  slug: string;
   sku: string;
   name: string;
   category: string;
@@ -71,8 +72,8 @@ export interface SiteSource {
   getHome(): Promise<HomeData>;
 }
 
-function summary({ id, sku, name, category, priceKopecks, image, status }: ProductDetails): Product {
-  return { id, sku, name, category, priceKopecks, image, status };
+function summary({ id, slug, sku, name, category, priceKopecks, image, status }: ProductDetails): Product {
+  return { id, slug, sku, name, category, priceKopecks, image, status };
 }
 
 export const site: SiteSource = {
@@ -113,7 +114,7 @@ export const site: SiteSource = {
     return products.map(summary);
   },
   async getProduct(slug) {
-    const item = products.find(product => String(product.id) === slug);
+    const item = products.find(product => product.slug === slug);
     if (!item) return null;
     const related = products
       .filter(product => product.id !== item.id)

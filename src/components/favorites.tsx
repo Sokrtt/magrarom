@@ -1,5 +1,6 @@
 "use client";
 
+import { goal } from "./analytics";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Product } from "@/data";
 
@@ -31,6 +32,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   function toggle(id: number) {
     const next = saved.includes(id) ? saved.filter(value => value !== id) : [...saved, id];
     setSaved(next);
+    if (!saved.includes(id)) goal("favorite_add");
     try {
       localStorage.setItem(favoritesKey, JSON.stringify(next));
     } catch {

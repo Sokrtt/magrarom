@@ -8,7 +8,7 @@ export default async function CafeLayout({ children }: { children: ReactNode }) 
   return (
     <>
       <Header settings={settings} active="cafe" />
-      <main className="cafe">{children}</main>
+      <main id="main" tabIndex={-1} className="cafe">{children}</main>
       <Footer settings={settings} />
     </>
   );

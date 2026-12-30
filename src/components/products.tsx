@@ -12,7 +12,7 @@ export function price(item: Product) {
 export function ProductCard({ item }: { item: Product }) {
   return (
     <div className="product relative grid">
-      <a className="plate flex flex-col" href={"/catalog/" + item.id}>
+      <a className="plate flex flex-col" href={"/catalog/" + item.slug}>
         <span className="mount relative block aspect-square overflow-hidden">
           <Image unoptimized fill src={item.image} alt="" className="object-cover" />
         </span>

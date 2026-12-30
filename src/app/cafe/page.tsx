@@ -1,14 +1,17 @@
+import { Locations } from "@/components/structured-data";
+import { pageMetadata } from "@/data/seo";
 import Image from "next/image";
 import { site } from "@/data";
 import { links } from "@/components/links";
 import { Drinks } from "./drinks";
 
-export const metadata = { title: "Кофейня в салоне · АнтикварЪ" };
+export const metadata = pageMetadata("/cafe");
 
 export default async function CafePage() {
   const [cafe, settings] = await Promise.all([site.getCafe(), site.getSettings()]);
   return (
     <>
+      <Locations settings={settings} cafe />
       <div className="layout grid items-center overflow-hidden">
         <div className="brew relative">
           <Image unoptimized fill loading="eager" src={cafe.image} alt="" className="object-cover" />

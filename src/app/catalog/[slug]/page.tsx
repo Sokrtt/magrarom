@@ -1,3 +1,5 @@
+import { metadataFor, origin } from "@/data/seo";
+import { Breadcrumbs, Schema } from "@/components/structured-data";
 import { notFound } from "next/navigation";
 import { site } from "@/data";
 import { links } from "@/components/links";
@@ -10,21 +12,32 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const product = await site.getProduct((await params).slug);
-  return { title: product ? product.item.name + " · АнтикварЪ" : "Предмет не найден" };
+  if (!product) notFound();
+  const { item } = product;
+  return metadataFor("/catalog/" + item.slug, item.name + " " + item.sku, item.description, item.image);
 }
 
 export default async function ProductPage({ params }: Props) {
   const result = await site.getProduct((await params).slug);
   if (!result) notFound();
   const { item, related } = result;
+  const path = "/catalog/" + item.slug;
   const categoryUrl = "/catalog?category=" + encodeURIComponent(item.category);
   const sold = item.status === "sold";
 
   return (
     <>
-      <div className="crumb">
+      <Breadcrumbs section="catalog" title={item.name} path={path} />
+      <Schema data={{
+        "@type": "Product", name: item.name, sku: item.sku, description: item.description,
+        image: origin + item.image, category: item.category, url: origin + path,
+        offers: item.priceKopecks === null || sold ? undefined : {
+          "@type": "Offer", price: item.priceKopecks / 100, priceCurrency: "RUB", url: origin + path,
+        },
+      }} />
+      <nav className="crumb" aria-label="Хлебные крошки">
         <a href="/">Главная</a>　/　<a href="/catalog">Каталог</a>　/　<a href={categoryUrl}>{item.category}</a>
-      </div>
+      </nav>
       <article className="detail">
         <Gallery images={[item.image, ...(item.otherImages ?? [])]} name={item.name} />
         <div>

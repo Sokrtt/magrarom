@@ -1,8 +1,9 @@
+import { pageMetadata } from "@/data/seo";
 import { site } from "@/data";
 import { links } from "@/components/links";
 import { Drinks } from "../drinks";
 
-export const metadata = { title: "Меню кофейни · АнтикварЪ" };
+export const metadata = pageMetadata("/cafe/menu");
 
 export default async function MenuPage() {
   const cafe = await site.getCafe();

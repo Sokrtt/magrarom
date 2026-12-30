@@ -10,6 +10,7 @@ type NewsBlock =
   | { type: "image"; src: string; alt: string };
 
 export interface Publication extends NewsSummary {
+  imageAlt: string;
   description: string;
   blocks: NewsBlock[];
   destination: "catalog" | "menu";
@@ -23,6 +24,7 @@ export const publications: Publication[] = [
     title: "Европейский фарфор в салоне",
     date: "2025-12-14",
     image: "/demo/tea.webp",
+    imageAlt: "Фарфоровая чашка и блюдце с кобальтовой росписью",
     description: "В коллекции появились чайные пары и тройки из Европы. В чайной паре всего два предмета — чашка и блюдце. В тройке к ним добавляется небольшая тарелка для десерта.",
     blocks: [
       {
@@ -37,6 +39,7 @@ export const publications: Publication[] = [
     title: "Новое пространство салона",
     date: "2025-08-31",
     image: "/demo/salon.webp",
+    imageAlt: "Чайная пара на фоне вечерних огней и зелёных кресел",
     description: "В Омске на Ленина, 22 открылось пространство с антикварной мебелью из Европы.",
     blocks: [
       {
@@ -51,6 +54,7 @@ export const publications: Publication[] = [
     title: "Летние напитки в кофейне",
     date: "2025-05-22",
     image: "/demo/drinks.webp",
+    imageAlt: "Столик с красными цветами, настольной лампой и расписной чашкой",
     description: "В кофейне появилась линейка прохладительных безалкогольных коктейлей.",
     blocks: [
       {

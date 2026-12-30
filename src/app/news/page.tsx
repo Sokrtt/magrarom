@@ -1,9 +1,10 @@
+import { pageMetadata } from "@/data/seo";
 import Image from "next/image";
 import { links } from "@/components/links";
 import { NewsCard } from "@/components/news-card";
 import { site } from "@/data";
 
-export const metadata = { title: "Новости салона · АнтикварЪ" };
+export const metadata = pageMetadata("/news");
 
 export default async function NewsPage() {
   const [news, invitation] = await Promise.all([site.getNews(), site.getCafeInvitation()]);

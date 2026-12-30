@@ -1,3 +1,4 @@
+import { Locations } from "./structured-data";
 import Image from "next/image";
 import { site } from "@/data";
 import { BranchInfo } from "./branch-info";
@@ -19,8 +20,9 @@ export async function Salon({ page }: { page: "about" | "contacts" }) {
 
   return (
     <>
+      {!about && <Locations settings={settings} />}
       <Header settings={settings} active={page} />
-      <main className="salon">
+      <main id="main" tabIndex={-1} className="salon">
         {about && (
           <section className="layout grid items-center overflow-hidden">
             <Interior src={salon.image} />

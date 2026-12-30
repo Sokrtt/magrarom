@@ -8,7 +8,7 @@ export default async function CatalogLayout({ children }: { children: ReactNode 
   return (
     <>
       <Header settings={settings} active="catalog" />
-      <main className="catalog">{children}</main>
+      <main id="main" tabIndex={-1} className="catalog">{children}</main>
       <Footer settings={settings} />
     </>
   );

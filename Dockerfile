@@ -4,6 +4,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY package*.json ./
 RUN npm ci
 COPY . .
+ARG NEXT_PUBLIC_YANDEX_METRIKA_ID
+ARG NEXT_PUBLIC_SITE_INDEXABLE=false
 RUN npm run build
 
 FROM node:24-bookworm-slim AS runtime

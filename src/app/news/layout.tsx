@@ -8,7 +8,7 @@ export default async function NewsLayout({ children }: { children: ReactNode }) 
   return (
     <>
       <Header settings={settings} active="news" />
-      <main className="publications">{children}</main>
+      <main id="main" tabIndex={-1} className="publications">{children}</main>
       <Footer settings={settings} />
     </>
   );

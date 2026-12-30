@@ -1,6 +1,7 @@
+import { pageMetadata } from "@/data/seo";
 import { Salon } from "@/components/salon";
 
-export const metadata = { title: "Контакты и адреса филиалов · АнтикварЪ" };
+export const metadata = pageMetadata("/contacts");
 
 export default function ContactsPage() {
   return <Salon page="contacts" />;

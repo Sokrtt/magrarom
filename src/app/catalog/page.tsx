@@ -1,8 +1,13 @@
+import { pageMetadata } from "@/data/seo";
 import { connection } from "next/server";
 import { site } from "@/data";
 import { Catalog } from "./catalog";
 
-export const metadata = { title: "Коллекция салона · АнтикварЪ" };
+export async function generateMetadata({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  return pageMetadata("/catalog", Object.keys(await searchParams).length > 0);
+}
 
 export default async function CatalogPage() {
   await connection();

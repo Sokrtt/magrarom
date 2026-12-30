@@ -17,6 +17,8 @@ body {
 }
 button, select { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
+.skip { position: absolute; left: var(--gutter); top: 8px; z-index: 10; background: white; padding: 12px; }
+.skip:not(:focus) { clip-path: inset(50%); }
 header, footer { padding-inline: var(--gutter); color: #1b1b20; }
 header { gap: 1.6vw; padding-block: 17px; border-bottom: 1px solid #eee; }
 .brand {
@@ -44,7 +46,7 @@ nav a:hover, footer a:hover { text-decoration: underline; text-underline-offset:
 }
 .coffeeLink:hover, .coffeeLink[aria-current] { background: #bdedd8; }
 .coffeeLink svg { width: 20px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
-.label { display: block; color: #747580; font-size: 14px; margin-bottom: 6px; }
+.label { display: block; color: #676873; font-size: 14px; margin-bottom: 6px; }
 footer {
   display: flex;
   flex-wrap: wrap;
@@ -76,6 +78,8 @@ footer .brand { width: 165px; }
     display: grid;
     position: absolute;
     inset: 100% 0 auto;
+    max-height: calc(100dvh - 100%);
+    overflow-y: auto;
     background: white;
     padding: 18px var(--gutter);
     gap: 20px;

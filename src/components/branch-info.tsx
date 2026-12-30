@@ -35,7 +35,7 @@ export function BranchInfo({ city, branches, heading: Heading, note, website }: 
       </Heading>
       <p>{note}</p>
       <div className="flex flex-wrap gap-x-[1em]">
-        <a className="link" href={branch.route} target="_blank" rel="noopener">Построить маршрут</a>
+        <a className="link" data-route href={branch.route} target="_blank" rel="noopener">Построить маршрут</a>
         <a className="link" href={website} target="_blank" rel="noopener">Сайт салона</a>
       </div>
     </div>

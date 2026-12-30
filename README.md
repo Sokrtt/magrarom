@@ -2,7 +2,7 @@
 
 [Макеты всех страниц и интерактивный прототип](docs/design/README.md)
 
-Публичный сайт салона-кофейни «АнтикварЪ» в Омске. Главная, каталог, карточки предметов, [кофейня](http://localhost:3000/cafe) и [меню](http://localhost:3000/cafe/menu) работают на локальных данных. Примеры — [/catalog](http://localhost:3000/catalog) и [/catalog/0](http://localhost:3000/catalog/0). Доступны [адреса филиалов](http://localhost:3000/contacts), [новости](http://localhost:3000/news) и [галерея](http://localhost:3000/gallery). Страницы [о салоне](http://localhost:3000/about) и [контактов](http://localhost:3000/contacts) позволяют выбрать филиал и построить маршрут. Все разделы из макета открываются в приложении.
+Публичный сайт салона-кофейни «АнтикварЪ» в Омске. Главная, каталог, карточки предметов, [кофейня](http://localhost:3000/cafe) и [меню](http://localhost:3000/cafe/menu) работают на локальных данных. Примеры — [/catalog](http://localhost:3000/catalog) и [/catalog/farforovaya-shkatulka](http://localhost:3000/catalog/farforovaya-shkatulka). Доступны [адреса филиалов](http://localhost:3000/contacts), [новости](http://localhost:3000/news) и [галерея](http://localhost:3000/gallery). Страницы [о салоне](http://localhost:3000/about) и [контактов](http://localhost:3000/contacts) позволяют выбрать филиал и построить маршрут. Все разделы из макета открываются в приложении.
 
 ## Локальный запуск
 
