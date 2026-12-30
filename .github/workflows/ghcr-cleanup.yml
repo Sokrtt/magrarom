@@ -1,0 +1,36 @@
+name: Очистка GHCR MAGRAROM
+
+on:
+  schedule:
+    - cron: '37 20 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Только показать план удаления
+        type: boolean
+        default: true
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: magrarom-ghcr-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: github.repository == 'Sokrtt/magrarom' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Сохранить пять последних сборок каждой архитектуры
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPLY: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) }}
+          PROTECTED_DIGESTS: ${{ vars.GHCR_PROTECTED_DIGESTS }}
+        run: python3 deploy/cleanup-ghcr.py
