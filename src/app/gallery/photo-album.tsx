@@ -4,7 +4,7 @@ import { Dropdown } from "@/components/dropdown";
 
 import Image from "next/image";
 import { Images, ChevronLeft, ChevronRight, Maximize, Minimize, X } from "lucide-react";
-import { useId, useRef, useState, type TouchEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
 import type { Album } from "@/data/gallery";
 
 import "./gallery.css";
@@ -42,11 +42,47 @@ export function PhotoAlbum({ albums, preview }: { albums: Album[]; preview?: "st
     if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
   }
 
+  function arrows(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      move(event.key === "ArrowRight" ? 1 : -1);
+    }
+  }
+
+  const gesture = {
+    onTouchStart(event: TouchEvent) {
+      const touch = event.touches[0];
+      start.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+    },
+    onTouchCancel() { start.current = null; },
+    onTouchEnd: swipe,
+  };
+
+  const controls = sequence.length > 1 && (
+    <>
+      <button className="photo-prev" aria-label="Предыдущая фотография" onClick={() => move(-1)}>
+        <ChevronLeft />
+      </button>
+      <button className="photo-next" aria-label="Следующая фотография" onClick={() => move(1)}>
+        <ChevronRight />
+      </button>
+    </>
+  );
+
   const sizeLabel = expanded ? "Свернуть" : "На весь экран";
   return (
     <>
-      {preview ? (
-        <div className={"pictures " + preview}>
+      {preview === "branch" ? (
+        <div className="branch-carousel" role="group" aria-label={albums[0].title} {...gesture} onKeyDown={arrows}>
+          <button className="branch-photo" aria-haspopup="dialog" aria-label={"Увеличить фото · " + current.title}
+            onClick={() => open(0, index)}>
+            <Image fill unoptimized src={current.src} alt={current.alt} className="object-cover" />
+          </button>
+          <span className="branch-count" aria-live="polite" aria-atomic="true">{index + 1} / {sequence.length}</span>
+          {controls}
+        </div>
+      ) : preview === "strip" ? (
+        <div className="pictures strip">
           {albums[0].photos.slice(0, 4).map((photo, position) => (
             <button key={photo.src} className="relative overflow-hidden" aria-haspopup="dialog"
               aria-label={albums[0].title + " · " + photo.title} onClick={() => open(0, position)}>
@@ -73,12 +109,7 @@ export function PhotoAlbum({ albums, preview }: { albums: Album[]; preview?: "st
         onClick={event => {
           if (event.target === event.currentTarget && !expanded) dialog.current?.close();
         }}
-        onKeyDown={event => {
-          if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-            event.preventDefault();
-            move(event.key === "ArrowRight" ? 1 : -1);
-          }
-        }}
+        onKeyDown={arrows}
       >
         <div className="photo-panel">
           <div className="photo-toolbar flex items-center">
@@ -98,26 +129,9 @@ export function PhotoAlbum({ albums, preview }: { albums: Album[]; preview?: "st
             </button>
             <button ref={closeButton} aria-label="Закрыть" onClick={() => dialog.current?.close()}><X /></button>
           </div>
-          <div className="image relative overflow-hidden"
-            onTouchStart={event => {
-              const touch = event.touches[0];
-              start.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
-            }}
-            onTouchCancel={() => { start.current = null; }}
-            onTouchEnd={swipe}
-          >
-            <Image fill unoptimized src={current.src} alt={current.alt}
-              className="object-contain" />
-            {sequence.length > 1 && (
-              <>
-                <button className="photo-prev" aria-label="Предыдущая фотография" onClick={() => move(-1)}>
-                  <ChevronLeft />
-                </button>
-                <button className="photo-next" aria-label="Следующая фотография" onClick={() => move(1)}>
-                  <ChevronRight />
-                </button>
-              </>
-            )}
+          <div className="image relative overflow-hidden" {...gesture}>
+            <Image fill unoptimized src={current.src} alt={current.alt} className="object-contain" />
+            {controls}
           </div>
         </div>
       </dialog>

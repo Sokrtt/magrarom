@@ -1,3 +1,5 @@
+import { BranchInfo } from "./branch-info";
+import { BranchMap } from "./branch-map";
 import Image from "next/image";
 import { PhotoAlbum } from "@/app/gallery/photo-album";
 import { site, type SiteSettings } from "@/data";
@@ -68,38 +70,14 @@ async function About({ settings }: { settings: SiteSettings }) {
 }
 
 function Contacts({ settings }: { settings: SiteSettings }) {
-  const points = settings.branches.map(branch => branch.point).join("~");
-  const map = new URLSearchParams({ ll: "73.37334,54.98556", z: "14", pt: points });
   return (
     <>
       <Locations settings={settings} />
       <h1>Контакты <em>· {settings.city}</em></h1>
       <div className="branches">
-        {settings.branches.map(branch => {
-          const guide = branch.directions?.photos.length ? branch.directions : null;
-          const album = guide ?? branch.album;
-          return (
-            <section key={branch.id}>
-              <div className="eyebrow">{branch.cafe ? "Салон и кофейня" : "Антикварный салон"}</div>
-              <h2>{branch.address}</h2>
-              {branch.hours && <p>{branch.hours}</p>}
-              {branch.phone && <a href={"tel:" + branch.phone.replace(/[^+0-9]/g, "")}>{branch.phone}</a>}
-              {album.photos.length > 0 && <>
-                <h3>{guide ? "Как пройти" : "Фото салона"}</h3>
-                <PhotoAlbum albums={[album]} preview="branch" />
-              </>}
-              <div className="branch-links">
-                <a className="salon-action" data-route href={branch.route} target="_blank" rel="noopener"
-                  aria-label={"Построить маршрут — " + branch.address}>Построить маршрут</a>
-                <a className="salon-link" href={branch.map} target="_blank" rel="noopener"
-                  aria-label={"На карте — " + branch.address}>На карте</a>
-              </div>
-            </section>
-          );
-        })}
+        {settings.branches.map(branch => <BranchInfo key={branch.id} branch={branch} />)}
       </div>
-      <iframe className="branch-map" title="Оба филиала на Яндекс Картах"
-        src={"https://yandex.ru/map-widget/v1/?" + map} loading="lazy" allowFullScreen />
+      <BranchMap branches={settings.branches} />
     </>
   );
 }

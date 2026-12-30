@@ -1,0 +1,106 @@
+.branch-map {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--color-sand);
+  height: max(560px, 43vw);
+  container-type: inline-size;
+}
+.map-plane {
+  position: absolute;
+  height: 100%;
+  aspect-ratio: 12 / 5;
+  left: 50%;
+  transform: translateX(-50%);
+  background: url("/omsk-centre.svg") center / 100% 100% no-repeat;
+}
+.map-labels > span {
+  position: absolute;
+  text-align: center;
+  font-size: clamp(12px, 1cqw, 18px);
+  color: #656259;
+  transform: translate(-50%, -50%) rotate(var(--angle, 0deg));
+  text-shadow: 0 0 3px white, 1px 1px 2px white, -1px -1px 2px white;
+}
+.map-labels .water {
+  color: #366e7b;
+  letter-spacing: .24em;
+  font-style: italic;
+  text-shadow: none;
+  font-size: clamp(14px, 1.3cqw, 24px);
+}
+.irtysh { left: 25.8%; top: 42%; --angle: 52deg; }
+.map-labels .om { left: 49%; top: 67.5%; --angle: -9deg; font-size: clamp(12px, 1cqw, 20px); }
+.bridge { left: 46%; top: 59%; }
+.path { left: 32%; top: 10%; --angle: 53deg; }
+.lenin { left: 52.8%; top: 51%; --angle: 69deg; }
+.october { left: 79%; top: 53%; --angle: -6deg; }
+.lermontov { left: 82%; top: 62%; --angle: -6deg; }
+.map-pin {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  border: 3px solid white;
+  border-radius: 50%;
+  background: #b7502e;
+  box-shadow: 0 0 0 7px #c46b4640;
+}
+.pin-card {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  border-radius: 13px;
+  background: var(--color-forest);
+  color: white;
+  box-shadow: 0 5px 16px #132f2933;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+}
+.pin-card::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 14px;
+  height: 14px;
+  transform: translateX(-50%) rotate(45deg);
+  background: inherit;
+}
+.map-pin[data-below=true] .pin-card { top: 24px; bottom: auto; }
+.map-pin[data-below=true] .pin-card::after { top: -6px; bottom: auto; }
+.pin-card svg { stroke-width: 1.6; }
+.map-pin:focus .pin-card { box-shadow: 0 0 0 4px white, 0 0 0 7px #c46b46; }
+.map-pin:hover .pin-card, .map-pin:focus-visible .pin-card { background: #103f34; }
+.map-pin:focus-visible .pin-card { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+.map-credit { position: absolute; bottom: 0; left: 0; padding: 6px 12px; background: #ffffffed; border-radius: 0 10px 0 0; color: #424946; font-size: 11px; }
+.map-credit:hover { text-decoration: underline; }
+@container (max-width: 1270px) {
+  .map-labels .path { display: none; }
+}
+@container (max-width: 1000px) {
+  .map-labels .october, .map-labels .lermontov { display: none; }
+}
+@container (max-width: 860px) {
+  .map-labels .bridge { display: none; }
+  .map-labels .irtysh { left: 41.5%; top: 75%; --angle: 37deg; }
+  .map-labels .om { font-size: 11px; }
+  .pin-card { padding: 9px 12px; font-size: 14px; gap: 8px; }
+  .pin-card svg { width: 21px; }
+}
+@container (max-width: 455px) {
+  .map-pin[data-below=true] .pin-card { transform: translateX(-65%); }
+  .map-pin[data-below=true] .pin-card::after { left: 65%; }
+  .map-pin[data-below=false] .pin-card { transform: translateX(-34%); }
+  .map-pin[data-below=false] .pin-card::after { left: 34%; }
+}
+@media (max-width: 760px) {
+  .branch-map { height: 475px; }
+}

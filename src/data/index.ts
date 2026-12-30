@@ -28,8 +28,20 @@ export interface Category {
 
 const city = "Омск";
 const branches = [
-  { address: "ул. Ленина, 22", id: "lenina", cafe: false, point: "73.377246,54.979758" },
-  { address: "ул. Интернациональная, 35", id: "international", cafe: true, point: "73.369432,54.991364" },
+  {
+    address: "ул. Ленина, 22", id: "lenina", cafe: false, point: "73.377246,54.979758",
+    guide: {
+      title: "От Юбилейного моста",
+      text: "Перейдите по мосту с Любинского проспекта на южный берег Оми. Продолжайте по улице Ленина до дома № 22.",
+    },
+  },
+  {
+    address: "ул. Интернациональная, 35", id: "international", cafe: true, point: "73.369432,54.991364",
+    guide: {
+      title: "От Соборной площади",
+      text: "Выйдите с площади на Интернациональную улицу. Салон и кофейня находятся в доме № 35.",
+    },
+  },
 ].map(({ address, ...details }) => {
   const destination = encodeURIComponent(city + ", " + address);
   return {
@@ -48,6 +60,7 @@ export interface SiteSettings {
     address: string;
     cafe: boolean;
     album: Album;
+    guide: { title: string; text: string };
     directions?: Album;
     hours?: string;
     phone?: string;
