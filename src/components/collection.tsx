@@ -4,15 +4,15 @@ import { ProductCard } from "./products";
 import { Heart } from "./favorites";
 import { byPrice } from "@/data/sort";
 import { ArrowUpDown, Search } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import type { HomeData } from "@/data";
 import { CategoryIcon } from "./category-icon";
 import { links } from "./links";
 import { Shelf } from "./shelf";
 
-type CollectionProps = Pick<HomeData, "products" | "categories" | "forHome"> & { children: ReactNode };
+type CollectionProps = Pick<HomeData, "products" | "categories">;
 
-export function Collection({ products, categories, forHome, children }: CollectionProps) {
+export function Collection({ products, categories }: CollectionProps) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("new");
 
@@ -60,13 +60,6 @@ export function Collection({ products, categories, forHome, children }: Collecti
         {matches.length ? matches.map(item => <ProductCard key={item.id} item={item} />) : (
           <p className="empty" role="status">Ничего не найдено. Попробуйте другое название.</p>
         )}
-      </Shelf>
-      {children}
-      <Shelf title="Для дома" tools={<a href={links.catalog}>Весь каталог</a>}>
-        {forHome.map(id => {
-          const item = products.find(product => product.id === id);
-          return item && <ProductCard key={id} item={item} />;
-        })}
       </Shelf>
     </>
   );

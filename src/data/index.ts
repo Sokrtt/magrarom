@@ -1,3 +1,4 @@
+import { selection } from "./selection";
 import { cafeInvitation, news, publications, type NewsSummary, type Publication } from "./news";
 import { cafe, type CafeData } from "./cafe";
 import { gallery, type GalleryPhoto } from "./gallery";
@@ -46,7 +47,7 @@ export interface SiteSettings {
 export interface HomeData {
   products: Product[];
   categories: Category[];
-  forHome: number[];
+  selection: { title: string; items: Product[] };
   news: NewsSummary[];
   cafe: { title: string; description: string; image: string };
 }
@@ -54,9 +55,6 @@ export interface HomeData {
 export interface SalonInfo {
   description: string;
   image: string;
-  visitImage: string;
-  visitNote: string;
-  website: string;
 }
 
 export interface SiteSource {
@@ -79,11 +77,8 @@ function summary({ id, slug, sku, name, category, priceKopecks, image, status }:
 export const site: SiteSource = {
   async getSalon() {
     return {
-      description: "На Ленина, 22 встретились антикварный салон и кофейня. Здесь можно рассмотреть роспись на фарфоре, сравнить старые монеты или выбрать открытку с видом города.",
+      description: "На старой открытке можно узнать знакомую улицу, а на обороте найти несколько строк из чьей-то жизни. В наших салонах собирают открытки, монеты и фарфор. На Ленина, 22 можно ещё и выпить кофе.",
       image: "/demo/drinks.webp",
-      visitImage: "/demo/salon.webp",
-      visitNote: "Перед визитом уточните время работы салона и кофейни на действующем сайте.",
-      website: "https://magrarom.ru/",
     };
   },
   async getSettings() {
@@ -124,6 +119,7 @@ export const site: SiteSource = {
     return { item, related };
   },
   async getHome() {
+    const bySku = new Map(products.map(item => [item.sku, item]));
     return {
       products: products.map(summary),
       categories: [
@@ -134,7 +130,13 @@ export const site: SiteSource = {
         { name: "Эмаль", icon: "enamel" },
         { name: "Для дома", icon: "box" },
       ],
-      forHome: [12, 3, 14, 9, 11, 0, 13, 4],
+      selection: {
+        title: selection.title,
+        items: [...new Set(selection.skus)].flatMap(sku => {
+          const item = bySku.get(sku);
+          return item && item.status !== "sold" ? [summary(item)] : [];
+        }),
+      },
       news: news.slice(0, 3),
       cafe: {
         title: cafe.title,

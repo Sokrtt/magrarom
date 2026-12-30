@@ -1,3 +1,4 @@
+import { ProductCard } from "@/components/products";
 import { pageMetadata } from "@/data/seo";
 import Image from "next/image";
 import { site } from "@/data";
@@ -11,7 +12,7 @@ import "./home.css";
 export const metadata = pageMetadata("/");
 
 export default async function Home() {
-  const [settings, { products, categories, forHome, news, cafe }] = await Promise.all([
+  const [settings, { products, categories, selection, news, cafe }] = await Promise.all([
     site.getSettings(), site.getHome(),
   ]);
 
@@ -19,18 +20,22 @@ export default async function Home() {
     <>
       <Header settings={settings} />
       <main id="main" tabIndex={-1} className="home">
-        <Collection products={products} categories={categories} forHome={forHome}>
-          <section className="promo">
-            <div className="brew relative">
-              <Image fill unoptimized src={cafe.image} alt="" className="object-cover" />
-            </div>
-            <div>
-              <h2><a href={links.cafe}>{cafe.title}</a></h2>
-              <p>{cafe.description}</p>
-            </div>
-            <a className="cta" href={links.menu}>Открыть меню</a>
-          </section>
-        </Collection>
+        <Collection products={products} categories={categories} />
+        <section className="promo">
+          <div className="brew relative">
+            <Image fill unoptimized src={cafe.image} alt="" className="object-cover" />
+          </div>
+          <div>
+            <h2><a href={links.cafe}>{cafe.title}</a></h2>
+            <p>{cafe.description}</p>
+          </div>
+          <a className="cta" href={links.menu}>Открыть меню</a>
+        </section>
+        {selection.items.length > 0 && (
+          <Shelf title={selection.title} tools={<a href={links.catalog}>Весь каталог</a>}>
+            {selection.items.map(item => <ProductCard key={item.id} item={item} />)}
+          </Shelf>
+        )}
         <Shelf title="Новости салона" news tools={<a href={links.news}>Все новости</a>}>
           {news.map(article => <NewsCard key={article.slug} article={article} heading="h3" />)}
         </Shelf>

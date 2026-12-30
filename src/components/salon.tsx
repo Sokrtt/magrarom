@@ -27,18 +27,14 @@ export async function Salon({ page }: { page: "about" | "contacts" }) {
           <section className="layout grid items-center overflow-hidden">
             <Interior src={salon.image} />
             <div className="copy">
-              <div className="eyebrow">{settings.city}</div>
-              <h1>Салон <em>{settings.name}</em></h1>
+              <div className="eyebrow">О салоне</div>
+              <h1><em>{settings.name}</em> в Омске</h1>
               <p>{salon.description}</p>
-              <a className="link" href={links.catalog}>К коллекции</a>
+              <a className="link" href={links.catalog}>Смотреть каталог</a>
             </div>
           </section>
         )}
-        <section className="layout visit grid items-center overflow-hidden">
-          <BranchInfo city={settings.city} branches={settings.branches} heading={about ? "h2" : "h1"}
-            note={salon.visitNote} website={salon.website} />
-          <Interior src={salon.visitImage} />
-        </section>
+        <BranchInfo city={settings.city} branches={settings.branches} heading={about ? "h2" : "h1"} />
       </main>
       <Footer settings={settings} />
     </>

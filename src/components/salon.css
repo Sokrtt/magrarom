@@ -5,7 +5,7 @@
   color: #202028;
   border-radius: 22px;
 }
-.salon .image { width: 100%; aspect-ratio: 1.75; }
+.salon .image { align-self: stretch; min-height: 22vw; }
 .salon .copy { padding: 4vw 5vw; }
 .salon .eyebrow {
   color: var(--color-forest);
@@ -19,21 +19,34 @@
   letter-spacing: -.045em;
   line-height: 1.04;
 }
+.salon .visit { margin: 4vw var(--gutter); }
+.salon .visit :is(h1, h2) {
+  margin-bottom: 20px;
+  font-size: clamp(26px, 2.5vw, 48px);
+  letter-spacing: -.04em;
+}
+.branches { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; }
+.branches li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: clamp(20px, 3vw, 48px);
+  border-radius: 20px;
+  background: var(--color-mint);
+  container-type: inline-size;
+}
 .salon .address {
-  margin: 18px 0;
-  font-size: clamp(31px, 3vw, 64px);
-  font-weight: 500;
-  letter-spacing: -.055em;
-  line-height: normal;
+  font-size: clamp(19px, 7cqi, 42px);
+  letter-spacing: -.045em;
   overflow-wrap: anywhere;
 }
+.branches .link { margin-top: auto; }
 .salon em, .salon a { color: var(--color-forest); font-style: normal; }
 .salon p { margin: 16px 0 24px; font-size: 18px; line-height: 1.6; max-width: 54ch; }
 .salon .link { display: inline-block; padding-block: 6px; border-bottom: 1px solid; font-size: 16px; }
-.salon .address a:hover, .branch-choice:hover { text-decoration: underline; text-underline-offset: 4px; }
-.branch-heading { gap: 8px; }
-.branch-choice { font-size: 12px; color: var(--color-forest); padding-block: 12px; margin-block: -12px; }
-.branch-choice:focus-within { outline: 2px solid currentColor; outline-offset: 2px; }
+.salon .address:hover { text-decoration: underline; text-underline-offset: 5px; }
+.salon .link:hover { border-bottom-color: transparent; }
 
 @media (min-width: 761px) and (max-width: 960px) {
   .salon .copy { padding: 20px; }
@@ -41,12 +54,11 @@
 }
 @media (max-width: 760px) {
   .salon .layout { grid-template-columns: minmax(0, 1fr); margin-block: 30px; }
-  .salon .visit .image { order: -1; }
+  .salon .image { aspect-ratio: 1.75; }
+  .salon .visit { margin-block: 30px; }
+  .branches { gap: 12px; }
+  .branches li { gap: 10px; border-radius: 16px; }
   .salon .copy { padding: 28px var(--gutter); }
   .salon h1 { font-size: 35px; }
   .salon p { font-size: 17px; }
 }
-
-.salon .visit .copy { container-type: inline-size; }
-.salon .address[data-long="true"] { font-size: min(clamp(31px, 3vw, 64px), 8cqi); }
-.salon .address[data-long="true"] a { display: inline-block; max-width: 100%; }
