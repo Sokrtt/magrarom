@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { pageMetadata } from "@/data/seo";
 import Image from "next/image";
 import { links } from "@/components/links";
@@ -25,7 +26,7 @@ export default async function NewsPage() {
           <div className="eyebrow">Кофейня</div>
           <h2>За чашкой <em>кофе</em></h2>
           <p>{invitation.description}</p>
-          <a className="link" href={links.menu}>Посмотреть меню</a>
+          <Link prefetch={false} className="link" href={links.menu}>Посмотреть меню</Link>
         </div>
       </section>
     </>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Locations } from "@/components/structured-data";
 import { pageMetadata } from "@/data/seo";
 import Image from "next/image";
@@ -20,13 +21,13 @@ export default async function CafePage() {
           <div className="eyebrow">{settings.name} · {settings.city}</div>
           <h1>Кофейня <em>в салоне</em></h1>
           <p>{cafe.description}</p>
-          <a className="cta" href={links.menu}>Смотреть меню</a>
+          <Link prefetch={false} className="cta" href={links.menu}>Смотреть меню</Link>
         </div>
       </div>
       <section className="menu-section">
         <div className="tools flex items-center">
           <h2>Меню</h2>
-          <a className="link" href={links.contacts}>Как добраться</a>
+          <Link prefetch={false} className="link" href={links.contacts}>Как добраться</Link>
         </div>
         <Drinks cafe={cafe} heading="h3" />
       </section>

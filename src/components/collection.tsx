@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Dropdown } from "@/components/dropdown";
 
 import { ProductCard } from "./products";
@@ -35,13 +36,13 @@ export function Collection({ products, categories }: CollectionProps) {
         </form>
       </div>
       <div className="sections grid" role="group" aria-label="Категории">
-        <a className="all" href={links.catalog}><CategoryIcon icon="all" />Все предметы</a>
+        <Link prefetch={false} className="all" href={links.catalog}><CategoryIcon icon="all" />Все предметы</Link>
         {categories.map(({ name, icon }) => (
-          <a key={name} href={links.catalog + "?category=" + encodeURIComponent(name)}>
+          <Link prefetch={false} key={name} href={links.catalog + "?category=" + encodeURIComponent(name)}>
             <CategoryIcon icon={icon} />{name}
-          </a>
+          </Link>
         ))}
-        <a className="fav" href="/favorites"><Heart />Избранное</a>
+        <Link prefetch={false} className="fav" href="/favorites"><Heart />Избранное</Link>
       </div>
       <Shelf
         title={search ? "Результаты поиска" : "Новые поступления"}

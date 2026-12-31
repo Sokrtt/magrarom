@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Footer, Header } from "@/components/site-shell";
 import { site } from "@/data";
 import { pageMetadata } from "@/data/seo";
@@ -11,7 +12,7 @@ export default async function PrivacyPage() {
     <>
       <Header settings={settings} />
       <main id="main" tabIndex={-1} className="privacy">
-        <a href="/">Главная</a>
+        <Link prefetch={false} href="/">Главная</Link>
         <h1>Политика <em>конфиденциальности</em></h1>
         <div className="privacy-content">
           <aside>
@@ -34,7 +35,7 @@ export default async function PrivacyPage() {
               <h2>Избранное</h2>
               <p>Когда вы нажимаете на сердечко, сайт сохраняет номер предмета в локальном хранилище браузера. Так список остаётся доступным на этом устройстве при следующем визите.</p>
               <p>Чтобы убрать предмет, нажмите на сердечко ещё раз. Чтобы удалить весь список, очистите данные сайта в настройках браузера. При блокировке хранилища список может исчезнуть после перезагрузки страницы.</p>
-              <a href="/favorites">Открыть избранное</a>
+              <Link prefetch={false} href="/favorites">Открыть избранное</Link>
             </section>
             <section id="stats">
               <h2>Статистика посещений</h2>
@@ -49,7 +50,7 @@ export default async function PrivacyPage() {
             <section id="requests">
               <h2>Ваши данные</h2>
               <p>Если хотите узнать, какие данные о вас обрабатываются, уточнить их или обратиться с просьбой об удалении, свяжитесь с салоном. Укажите страницу и примерное время посещения, чтобы помочь найти обращение.</p>
-              <a href="/contacts">Контакты салона</a>
+              <Link prefetch={false} href="/contacts">Контакты салона</Link>
             </section>
           </article>
         </div>

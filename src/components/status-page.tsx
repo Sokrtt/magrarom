@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { shell } from "@/data/shell";
 import { CategoryIcon } from "./category-icon";
 import { Footer, Header } from "./site-shell";
@@ -19,8 +20,8 @@ export function StatusPage({ code, retry }: { code: 404 | 500; retry?: () => voi
             ? "Возможно, адрес изменился. Попробуйте найти предмет в каталоге по названию или артикулу."
             : "Попробуйте загрузить страницу ещё раз. Если ошибка повторится, вернитесь чуть позже."}</p>
           <div className="status-actions">
-            {missing ? <a href="/catalog">Перейти в каталог</a> : <button onClick={retry}>Повторить попытку</button>}
-            <a href="/">На главную</a>
+            {missing ? <Link prefetch={false} href="/catalog">Перейти в каталог</Link> : <button onClick={retry}>Повторить попытку</button>}
+            <Link prefetch={false} href="/">На главную</Link>
           </div>
         </div>
       </main>

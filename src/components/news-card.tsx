@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import type { NewsSummary } from "@/data/news";
 import { links } from "./links";
@@ -16,12 +17,12 @@ export function PublicationDate({ date }: { date: string }) {
 
 export function NewsCard({ article, heading: Heading }: { article: NewsSummary; heading: "h2" | "h3" }) {
   return (
-    <a href={links.news + "/" + article.slug}>
+    <Link prefetch={false} href={links.news + "/" + article.slug}>
       <span className="image mount relative block overflow-hidden">
         <Image fill unoptimized src={article.image} alt="" className="object-cover" />
       </span>
       <PublicationDate date={article.date} />
       <Heading>{article.title}</Heading>
-    </a>
+    </Link>
   );
 }

@@ -152,28 +152,39 @@ footer .brand { width: 165px; }
 }
 .product-category:hover { text-decoration-color: currentColor; }
 .saved-link {
-  display: flex;
   position: relative;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 40px;
-  min-height: 40px;
-  font-size: 15px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
   color: var(--color-forest);
 }
-.saved-link svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; }
-.saved-link:hover svg { fill: var(--color-mint); }
+.saved-link svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.saved-link:is(:hover, :focus-visible) { background: var(--color-mint); }
+.saved-link:is(:hover, :focus-visible) svg { fill: currentColor; }
 .saved-link b {
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  display: grid;
+  place-items: center;
+  border: 2px solid white;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 4px;
   border-radius: 30px;
   background: var(--color-forest);
   color: white;
-  padding: 3px 5px;
-  font: 12px/1 var(--font-sans);
+  font: bold 12px/1 var(--font-sans);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .saved-link { transition: background-color .15s ease; }
+  .saved-link svg { transition: transform .15s ease; }
+  .saved-link:hover svg { transform: scale(1.09); }
 }
 @media (max-width: 1290px) {
-  .saved-link span { display: none; }
-  .saved-link b { position: absolute; right: -4px; top: -1px; }
   header { gap: 1vw; }
   header nav { gap: 1.6vw; }
 }

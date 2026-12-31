@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BranchInfo } from "./branch-info";
 import { BranchMap } from "./branch-map";
 import Image from "next/image";
@@ -30,13 +31,13 @@ async function About({ settings }: { settings: SiteSettings }) {
       <section>
         <div className="tools flex items-center">
           <h2>Что есть в салоне</h2>
-          <a href={links.catalog}>Весь каталог</a>
+          <Link prefetch={false} href={links.catalog}>Весь каталог</Link>
         </div>
         <div className="sections grid">
           {home.categories.map(({ name, icon }) => (
-            <a key={name} href={links.catalog + "?category=" + encodeURIComponent(name)}>
+            <Link prefetch={false} key={name} href={links.catalog + "?category=" + encodeURIComponent(name)}>
               <CategoryIcon icon={icon} />{name}
-            </a>
+            </Link>
           ))}
         </div>
       </section>
@@ -44,7 +45,7 @@ async function About({ settings }: { settings: SiteSettings }) {
         <div className="salon-copy">
           <h2>Кофейня на Интернациональной</h2>
           <p>За кофе и чаем приходите в нашу кофейню на Интернациональной, 35. В салоне на Ленина, 22 мы тоже можем приготовить вам кофе.</p>
-          <a className="salon-link" href={links.menu}>Меню кофейни</a>
+          <Link prefetch={false} className="salon-link" href={links.menu}>Меню кофейни</Link>
         </div>
         <div className="relative">
           <Image fill unoptimized src={home.cafe.image} alt="Капучино в фарфоровой чашке" className="object-cover" />
@@ -52,7 +53,7 @@ async function About({ settings }: { settings: SiteSettings }) {
       </section>
       {collections.map(group => (
         <Shelf key={group.slug} title={group.title} tools={
-          <a href={links.catalog + "?collection=" + group.slug}>Вся подборка</a>
+          <Link prefetch={false} href={links.catalog + "?collection=" + group.slug}>Вся подборка</Link>
         }>
           {group.items.map(item => <ProductCard key={item.id} item={item} />)}
         </Shelf>
@@ -60,10 +61,10 @@ async function About({ settings }: { settings: SiteSettings }) {
       <section>
         <div className="tools flex items-center">
           <h2>Загляните к нам</h2>
-          <a href={links.gallery}>Вся галерея</a>
+          <Link prefetch={false} href={links.gallery}>Вся галерея</Link>
         </div>
         {photos.length > 0 && <PhotoAlbum albums={[{ title: "Загляните к нам", photos }]} preview="strip" />}
-        <a className="salon-action" href={links.contacts}>Как нас найти</a>
+        <Link prefetch={false} className="salon-action" href={links.contacts}>Как нас найти</Link>
       </section>
     </>
   );

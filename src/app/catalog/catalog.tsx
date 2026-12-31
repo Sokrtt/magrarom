@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Dropdown } from "@/components/dropdown";
 
 import { useState } from "react";
@@ -55,8 +56,8 @@ export function Catalog({ products, categories, collections, savedOnly = false }
   }
 
   const savedIds = new Set(saved);
-  const candidates = products.filter(item => {
-    if (favorites && !savedIds.has(item.id)) return false;
+  const available = favorites ? products.filter(item => savedIds.has(item.id)) : products;
+  const candidates = available.filter(item => {
     if (min || max) {
       if (item.priceKopecks === null) return false;
       if (min && item.priceKopecks < Number(min) * 100) return false;
@@ -64,6 +65,11 @@ export function Catalog({ products, categories, collections, savedOnly = false }
     }
     return matches(item);
   });
+  function resetFilters() {
+    setShowPrice(false);
+    update({ category: "", collection: "", q: "", minPrice: "", maxPrice: "" });
+  }
+
   const counts = new Map<string, number>();
   const eligible = new Set<number>();
   const items = candidates.filter(item => {
@@ -93,60 +99,70 @@ export function Catalog({ products, categories, collections, savedOnly = false }
             value={search} onChange={event => update({ q: event.target.value })} />
         </label>
       </div>
-      <div className="catalog-browse">
-        <Categories kind="categories" options={categoryOptions} value={category} onChange={name => update({ category: name })} />
-        {collections.length > 0 && (
-          <Categories kind="collections" options={collectionOptions} value={collection ?? ""} onChange={slug => update({ collection: slug })} />
-        )}
-      </div>
-      <div className="filters">
-        <span id="count" aria-live="polite">Найдено: {items.length}</span>
-        {(collection || category || search || min || max) && (
-          <button className="clear-filters" onClick={() => {
-            setShowPrice(false);
-            update({ category: "", collection: "", q: "", minPrice: "", maxPrice: "" });
-          }}>Сбросить всё</button>
-        )}
-        <button className="price-toggle" aria-expanded={priceOpen}
-          onClick={() => {
-            if (priceOpen) {
-              setShowPrice(false);
-              update({ minPrice: "", maxPrice: "" });
-            } else setShowPrice(true);
-          }}>Цена{priceOpen && <X size={15} aria-hidden="true" />}</button>
-        <Dropdown label="Сортировка" value={sort}
-          options={[
-            ["new", "По поступлению"], ["old", "Сначала старые"],
-            ["asc", "Сначала дешевле"], ["desc", "Сначала дороже"],
-          ]}
-          onChange={value => update({ sort: value === "new" ? "" : value })} />
-        {priceOpen && (
-          <div className="bounds">
-            <input aria-label="Цена от" type="number" min="0" placeholder="Цена от, ₽" value={min}
-              onChange={event => update({ minPrice: event.target.value })} />
-            <input aria-label="Цена до" type="number" min="0" placeholder="Цена до, ₽" value={max}
-              onChange={event => update({ maxPrice: event.target.value })} />
-            <button onClick={() => { setShowPrice(false); update({ minPrice: "", maxPrice: "" }); }}>Сбросить цену</button>
+      <div className="catalog-body">
+        <Categories categories={categoryOptions} collections={collectionOptions} category={category}
+          collection={collection ?? ""} total={available.length} filtered={Boolean(category || collection || search || min || max)} onChange={selection => {
+            if (selection === "all") resetFilters();
+            else update(selection);
+            const top = document.querySelector(".catalog-body")?.getBoundingClientRect().top;
+            if (top !== undefined && top < 0) window.scrollBy(0, top - 12);
+          }} />
+        <div className="catalog-list">
+          {(category || collection || search || min || max) && (
+            <div className="current-selection">
+              {category && <button onClick={() => update({ category: "" })} aria-label={"Убрать категорию " + category}>
+                {category}<X size={16} aria-hidden="true" />
+              </button>}
+              {collection && <button onClick={() => update({ collection: "" })} aria-label={"Убрать подборку " + (group?.title ?? "")}>
+                {group?.title ?? "Подборка недоступна"}<X size={16} aria-hidden="true" />
+              </button>}
+              <button className="clear-filters" onClick={resetFilters}>Сбросить всё</button>
+            </div>
+          )}
+          <div className="filters">
+            <span id="count" aria-live="polite">Найдено: {items.length}</span>
+            <button className="price-toggle" aria-expanded={priceOpen}
+              onClick={() => {
+                if (priceOpen) {
+                  setShowPrice(false);
+                  update({ minPrice: "", maxPrice: "" });
+                } else setShowPrice(true);
+              }}>Цена{priceOpen && <X size={15} aria-hidden="true" />}</button>
+            <Dropdown label="Сортировка" value={sort}
+              options={[
+                ["new", "По поступлению"], ["old", "Сначала старые"],
+                ["asc", "Сначала дешевле"], ["desc", "Сначала дороже"],
+              ]}
+              onChange={value => update({ sort: value === "new" ? "" : value })} />
+            {priceOpen && (
+              <div className="bounds">
+                <input aria-label="Цена от" type="number" min="0" placeholder="Цена от, ₽" value={min}
+                  onChange={event => update({ minPrice: event.target.value })} />
+                <input aria-label="Цена до" type="number" min="0" placeholder="Цена до, ₽" value={max}
+                  onChange={event => update({ maxPrice: event.target.value })} />
+                <button onClick={() => { setShowPrice(false); update({ minPrice: "", maxPrice: "" }); }}>Сбросить цену</button>
+              </div>
+            )}
           </div>
-        )}
-      </div>
-      <div className="catalog-results">
-        {items.length ? (
-          <ProductGrid items={items.slice((page - 1) * pageSize, page * pageSize)} />
-        ) : (
-          <div role="status" className="py-6">
-            <p>{collection && !group ? "Подборка недоступна." : favorites && !saved.length ? "Нажимайте на сердечко на фотографии, чтобы сохранить предмет здесь." : "Ничего не найдено. Измените запрос или фильтры."}</p>
-            <a href="/catalog" className="underline">Весь каталог</a>
+          <div className="catalog-results">
+            {items.length ? (
+              <ProductGrid items={items.slice((page - 1) * pageSize, page * pageSize)} />
+            ) : (
+              <div role="status" className="py-6">
+                <p>{collection && !group ? "Подборка недоступна." : favorites && !saved.length ? "Нажимайте на сердечко на фотографии, чтобы сохранить предмет здесь." : "Ничего не найдено. Измените запрос или фильтры."}</p>
+                <Link prefetch={false} href="/catalog" className="underline">Весь каталог</Link>
+              </div>
+            )}
+            {pages > 1 && (
+              <nav aria-label="Страницы каталога" className="flex flex-wrap justify-center gap-4 py-6">
+                {Array.from({ length: pages }, (_, i) => (
+                  <button key={i} aria-current={page === i + 1 ? "page" : undefined}
+                    onClick={() => update({ page: String(i + 1) })}>{i + 1}</button>
+                ))}
+              </nav>
+            )}
           </div>
-        )}
-        {pages > 1 && (
-          <nav aria-label="Страницы каталога" className="flex flex-wrap justify-center gap-4 py-6">
-            {Array.from({ length: pages }, (_, i) => (
-              <button key={i} aria-current={page === i + 1 ? "page" : undefined}
-                onClick={() => update({ page: String(i + 1) })}>{i + 1}</button>
-            ))}
-          </nav>
-        )}
+        </div>
       </div>
     </>
   );

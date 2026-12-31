@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { metadataFor, origin } from "@/data/seo";
 import { Breadcrumbs, Schema } from "@/components/structured-data";
 import { notFound } from "next/navigation";
@@ -41,20 +42,20 @@ export default async function ProductPage({ params }: Props) {
         },
       }} />
       <nav className="crumb" aria-label="Хлебные крошки">
-        <a href="/">Главная</a>　/　<a href="/catalog">Каталог</a>　/　<a href={categoryUrl}>{item.category}</a>
+        <Link prefetch={false} href="/">Главная</Link>　/　<Link prefetch={false} href="/catalog">Каталог</Link>　/　<Link prefetch={false} href={categoryUrl}>{item.category}</Link>
       </nav>
       <article className="detail">
         <Gallery images={[item.image, ...(item.otherImages ?? [])]} name={item.name} />
         <div>
-          <a className="label product-category" href={categoryUrl}>{item.category}</a>
+          <Link prefetch={false} className="label product-category" href={categoryUrl}>{item.category}</Link>
           <h1 className="title">{item.name}</h1>
           <div className="cost">{price(item)}</div>
           <p>{item.description}</p>
-          <a className="cta" href={links.contacts}>Как добраться</a>
+          <Link prefetch={false} className="cta" href={links.contacts}>Как добраться</Link>
           {groups.length > 0 && (
             <nav className="themes" aria-label="Подборки с этим предметом">
               <span>В подборках</span>
-              {groups.map(group => <a key={group.slug} href={"/catalog?collection=" + group.slug}>{group.title}</a>)}
+              {groups.map(group => <Link prefetch={false} key={group.slug} href={"/catalog?collection=" + group.slug}>{group.title}</Link>)}
             </nav>
           )}
           <details>
@@ -64,7 +65,7 @@ export default async function ProductPage({ params }: Props) {
             <div className="item-actions flex flex-wrap gap-4">
               <Favorite text item={{ id: item.id, name: item.name }} />
               <Share />
-              <a href={links.contacts}>Связаться с салоном</a>
+              <Link prefetch={false} href={links.contacts}>Связаться с салоном</Link>
               {!sold && item.meshokUrl && <a href={item.meshokUrl} target="_blank" rel="noopener">Лот на Мешке</a>}
             </div>
           </details>
@@ -73,7 +74,7 @@ export default async function ProductPage({ params }: Props) {
       <section className="related">
         <div className="tools flex items-center">
           <h2>Ещё в коллекции</h2>
-          <a href="/catalog">Весь каталог</a>
+          <Link prefetch={false} href="/catalog">Весь каталог</Link>
         </div>
         <ProductGrid items={related} />
       </section>

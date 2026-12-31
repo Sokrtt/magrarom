@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { goal } from "./analytics";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Product } from "@/data";
@@ -46,10 +47,10 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
 export function FavoritesLink() {
   const count = useContext(Favorites)?.saved.length ?? 0;
   return (
-    <a className="saved-link" href="/favorites" aria-label={"Избранное, сохранено предметов " + count}>
-      <Heart /><span>Избранное</span>
-      {count > 0 && <b>{count}</b>}
-    </a>
+    <Link prefetch={false} className="saved-link" href="/favorites" title="Избранное" aria-label={"Избранное, сохранено предметов " + count}>
+      <Heart />
+      {count > 0 && <b aria-hidden="true">{count > 99 ? "99+" : count}</b>}
+    </Link>
   );
 }
 

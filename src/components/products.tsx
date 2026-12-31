@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import type { Product } from "@/data";
 import { Favorite } from "./favorites";
@@ -12,18 +13,18 @@ export function price(item: Product) {
 export function ProductCard({ item }: { item: Product }) {
   return (
     <div className="product relative flex flex-col">
-      <a className="plate" href={"/catalog/" + item.slug} aria-label={item.name}>
+      <Link prefetch={false} className="plate" href={"/catalog/" + item.slug} aria-label={item.name}>
         <span className="mount relative block aspect-square overflow-hidden">
           <Image unoptimized fill src={item.image} alt="" className={item.category === "Альбомы" ? "object-contain" : "object-cover"} />
         </span>
-      </a>
-      <a className="label product-category" href={"/catalog?category=" + encodeURIComponent(item.category)}>{item.category}</a>
-      <a className="flex flex-col grow" href={"/catalog/" + item.slug}>
+      </Link>
+      <Link prefetch={false} className="label product-category" href={"/catalog?category=" + encodeURIComponent(item.category)}>{item.category}</Link>
+      <Link prefetch={false} className="flex flex-col grow" href={"/catalog/" + item.slug}>
         <span className="name">{item.name}</span>
         <span className="price">
           {price(item)}
         </span>
-      </a>
+      </Link>
       <Favorite item={item} />
     </div>
   );

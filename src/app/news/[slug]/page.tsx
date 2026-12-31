@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { metadataFor, origin } from "@/data/seo";
 import { Breadcrumbs, Schema } from "@/components/structured-data";
 import Image from "next/image";
@@ -34,7 +35,7 @@ export default async function PublicationPage({ params }: Props) {
         "@type": "Article", headline: article.title, description: article.description,
         image: origin + article.image, datePublished: article.date, url: origin + "/news/" + article.slug,
       }} />
-      <a href={links.news}>Все новости</a>
+      <Link prefetch={false} href={links.news}>Все новости</Link>
       <PublicationDate date={article.date} />
       <h1>{article.title}</h1>
       <div className="image mount relative overflow-hidden">
@@ -57,9 +58,9 @@ export default async function PublicationPage({ params }: Props) {
         return <p key={index}>{block.text}</p>;
       })}
       <div className="story-actions flex flex-wrap items-center justify-between gap-3">
-        <a className="link" href={links[article.destination]}>
+        <Link prefetch={false} className="link" href={links[article.destination]}>
           {article.destination === "menu" ? "Меню кофейни" : "В каталог"}
-        </a>
+        </Link>
         <Share />
       </div>
     </article>
