@@ -2,7 +2,8 @@ import { useRef, useState } from "react";
 import { Check, LayoutGrid, Search, X } from "lucide-react";
 
 type Option = { name: string; value: string; count: number };
-type Selection = "all" | { category?: string; collection?: string };
+type Filters = { category?: string; collection?: string };
+type Selection = "all" | Filters;
 
 interface Props {
   categories: Option[];
@@ -29,7 +30,7 @@ function Directory({ categories, collections, category, collection, total, filte
     onChange(selection);
   }
 
-  function section(title: string, options: Option[], field: keyof Selection, selected: string) {
+  function section(title: string, options: Option[], field: keyof Filters, selected: string) {
     if (!options.length) return null;
     return (
       <section>
