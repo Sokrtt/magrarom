@@ -15,7 +15,6 @@ export default async function CatalogPage() {
   return (
     <>
       <div className="crumb"><a href="/">Главная</a>　/　Каталог</div>
-      <h1 className="title">Коллекция <em>салона</em></h1>
       <Catalog products={products} categories={categories}
         collections={collections.map(({ slug, title, items }) => ({ slug, title, ids: items.map(item => item.id) }))} />
     </>

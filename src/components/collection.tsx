@@ -4,6 +4,7 @@ import { Dropdown } from "@/components/dropdown";
 
 import { ProductCard } from "./products";
 import { Heart } from "./favorites";
+import { productSearch } from "@/data/search";
 import { byPrice } from "@/data/sort";
 import { ArrowUpDown, Search } from "lucide-react";
 import { useState } from "react";
@@ -19,9 +20,7 @@ export function Collection({ products, categories }: CollectionProps) {
   const [sort, setSort] = useState("new");
 
   const search = query.trim().toLowerCase();
-  const matches = products.filter(item =>
-    [item.name, item.category, item.sku].some(value => value.toLowerCase().includes(search))
-  );
+  const matches = products.filter(productSearch(search));
   if (sort !== "new") matches.sort((a, b) => byPrice(a, b, sort === "asc" ? 1 : -1));
 
 

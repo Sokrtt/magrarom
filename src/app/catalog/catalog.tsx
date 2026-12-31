@@ -4,10 +4,12 @@ import { Dropdown } from "@/components/dropdown";
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { CategoryIcon } from "@/components/category-icon";
+import { Heart, Search, X } from "lucide-react";
+import { Categories } from "./categories";
+import { productSearch } from "@/data/search";
 import type { Category, Product } from "@/data";
 import { byPrice } from "@/data/sort";
-import { Heart, useFavorites } from "@/components/favorites";
+import { useFavorites } from "@/components/favorites";
 import { ProductGrid } from "@/components/products";
 
 const pageSize = 16;
@@ -28,9 +30,12 @@ export function Catalog({ products, categories, collections }: CatalogProps) {
   const favorites = params.get("favorites") === "1";
   const category = params.get("category") ?? "";
   const sort = params.get("sort") || "new";
-  const search = params.get("q")?.trim().toLowerCase() ?? "";
+  const search = params.get("q") ?? "";
+  const matches = productSearch(search);
   const min = params.get("minPrice") ?? "";
   const max = params.get("maxPrice") ?? "";
+
+  const priceOpen = Boolean(showPrice || min || max);
 
   function update(changes: Record<string, string>) {
     const next = new URLSearchParams(location.search);
@@ -57,7 +62,7 @@ export function Catalog({ products, categories, collections }: CatalogProps) {
       if (min && item.priceKopecks < Number(min) * 100) return false;
       if (max && item.priceKopecks > Number(max) * 100) return false;
     }
-    return item.name.toLowerCase().includes(search) || item.sku.toLowerCase().includes(search);
+    return matches(item);
   });
   if (sort === "asc" || sort === "desc") items.sort((a, b) => byPrice(a, b, sort === "asc" ? 1 : -1));
   if (sort === "old") items.reverse();
@@ -66,47 +71,54 @@ export function Catalog({ products, categories, collections }: CatalogProps) {
 
   return (
     <>
-      <div className="sections catalog-sections grid" role="group" aria-label="Категории">
-        <button aria-pressed={!category && !favorites && !collection}
-          onClick={() => update({ category: "", favorites: "", collection: "" })}>
-          <CategoryIcon icon="all" />Все предметы
-        </button>
-        {categories.map(({ name, icon }) => (
-          <button key={name} aria-pressed={category === name}
-            onClick={() => update({ category: category === name ? "" : name, favorites: "" })}>
-            <CategoryIcon icon={icon} />{name}
-          </button>
-        ))}
-        <button className="fav" aria-pressed={favorites}
-          onClick={() => update({ favorites: favorites ? "" : "1", category: "" })}>
-          <Heart />Избранное
+      <div className="catalog-intro">
+        <h1 className="title">Коллекция <em>салона</em></h1>
+        <label className="catalog-search">
+          <Search size={20} aria-hidden="true" />
+          <input type="search" aria-label="Поиск по названию, категории или артикулу"
+            placeholder="Название или артикул"
+            value={search} onChange={event => update({ q: event.target.value })} />
+        </label>
+        <button className="catalog-favorites" aria-pressed={favorites} aria-label="Избранное"
+          onClick={() => update({ favorites: favorites ? "" : "1" })}>
+          <Heart size={20} fill={favorites ? "currentColor" : "none"} aria-hidden="true" />
+          <span>Избранное</span>
         </button>
       </div>
+      <Categories categories={categories} value={category} onChange={name => update({ category: name })} />
       {collections.length > 0 && (
-        <div className="themes" role="group" aria-label="Подборки">
+        <div className="catalog-themes" role="group" aria-label="Подборки">
           <span>Подборки</span>
           {collections.map(({ slug, title }) => (
             <button key={slug} aria-pressed={collection === slug}
               onClick={() => update({ collection: collection === slug ? "" : slug })}>
-              {title}
+              {title}{collection === slug && <X size={15} aria-hidden="true" />}
             </button>
           ))}
         </div>
       )}
       <div className="filters">
-        <input type="search" aria-label="Поиск по названию или артикулу" placeholder="Поиск по названию или артикулу"
-          defaultValue={params.get("q") || ""} onChange={event => update({ q: event.target.value })} />
         <span id="count" aria-live="polite">Найдено: {items.length}</span>
-        <Dropdown label="Сортировка и цена" value={sort}
+        {(collection || category || favorites || search || min || max) && (
+          <button className="clear-filters" onClick={() => {
+            setShowPrice(false);
+            update({ category: "", collection: "", favorites: "", q: "", minPrice: "", maxPrice: "" });
+          }}>Сбросить всё</button>
+        )}
+        <button className="price-toggle" aria-expanded={priceOpen}
+          onClick={() => {
+            if (priceOpen) {
+              setShowPrice(false);
+              update({ minPrice: "", maxPrice: "" });
+            } else setShowPrice(true);
+          }}>Цена{priceOpen && <X size={15} aria-hidden="true" />}</button>
+        <Dropdown label="Сортировка" value={sort}
           options={[
             ["new", "По поступлению"], ["old", "Сначала старые"],
-            ["asc", "Сначала дешевле"], ["desc", "Сначала дороже"], ["price", "Диапазон цен…"],
+            ["asc", "Сначала дешевле"], ["desc", "Сначала дороже"],
           ]}
-          onChange={value => {
-            if (value === "price") setShowPrice(true);
-            else update({ sort: value === "new" ? "" : value });
-          }} />
-        {(showPrice || min || max) && (
+          onChange={value => update({ sort: value === "new" ? "" : value })} />
+        {priceOpen && (
           <div className="bounds">
             <input aria-label="Цена от" type="number" min="0" placeholder="Цена от, ₽" value={min}
               onChange={event => update({ minPrice: event.target.value })} />
