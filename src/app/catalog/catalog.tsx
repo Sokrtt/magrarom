@@ -4,18 +4,27 @@ import { Dropdown } from "@/components/dropdown";
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import type { Product } from "@/data";
+import { CategoryIcon } from "@/components/category-icon";
+import type { Category, Product } from "@/data";
 import { byPrice } from "@/data/sort";
-import { useFavorites } from "@/components/favorites";
+import { Heart, useFavorites } from "@/components/favorites";
 import { ProductGrid } from "@/components/products";
 
 const pageSize = 16;
 
-export function Catalog({ products }: { products: Product[] }) {
+interface CatalogProps {
+  products: Product[];
+  categories: Category[];
+  collections: { slug: string; title: string; ids: number[] }[];
+}
+
+export function Catalog({ products, categories, collections }: CatalogProps) {
   const params = useSearchParams();
   const { saved } = useFavorites();
   const [showPrice, setShowPrice] = useState(false);
-  const categories = [...new Set(products.map(product => product.category))];
+  const collection = params.get("collection");
+  const group = collections.find(entry => entry.slug === collection);
+  const members = new Set(group?.ids);
   const favorites = params.get("favorites") === "1";
   const category = params.get("category") ?? "";
   const sort = params.get("sort") || "new";
@@ -40,6 +49,7 @@ export function Catalog({ products }: { products: Product[] }) {
   }
 
   const items = products.filter(item => {
+    if (collection && !members.has(item.id)) return false;
     if (favorites && !saved.includes(item.id)) return false;
     if (category && category !== item.category) return false;
     if (min || max) {
@@ -56,17 +66,37 @@ export function Catalog({ products }: { products: Product[] }) {
 
   return (
     <>
+      <div className="sections catalog-sections grid" role="group" aria-label="Категории">
+        <button aria-pressed={!category && !favorites && !collection}
+          onClick={() => update({ category: "", favorites: "", collection: "" })}>
+          <CategoryIcon icon="all" />Все предметы
+        </button>
+        {categories.map(({ name, icon }) => (
+          <button key={name} aria-pressed={category === name}
+            onClick={() => update({ category: category === name ? "" : name, favorites: "" })}>
+            <CategoryIcon icon={icon} />{name}
+          </button>
+        ))}
+        <button className="fav" aria-pressed={favorites}
+          onClick={() => update({ favorites: favorites ? "" : "1", category: "" })}>
+          <Heart />Избранное
+        </button>
+      </div>
+      {collections.length > 0 && (
+        <div className="themes" role="group" aria-label="Подборки">
+          <span>Подборки</span>
+          {collections.map(({ slug, title }) => (
+            <button key={slug} aria-pressed={collection === slug}
+              onClick={() => update({ collection: collection === slug ? "" : slug })}>
+              {title}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="filters">
-        <input type="search" aria-label="Поиск по названию или артикулу" placeholder="Поиск по названию"
+        <input type="search" aria-label="Поиск по названию или артикулу" placeholder="Поиск по названию или артикулу"
           defaultValue={params.get("q") || ""} onChange={event => update({ q: event.target.value })} />
         <span id="count" aria-live="polite">Найдено: {items.length}</span>
-        <Dropdown label="Категория" value={favorites ? "favorites" : category}
-          options={[
-            ["", "Все категории"],
-            ...categories.map((name): [string, string] => [name, name]),
-            ["favorites", "Избранное"],
-          ]}
-          onChange={value => update(value === "favorites" ? { favorites: "1", category: "" } : { category: value, favorites: "" })} />
         <Dropdown label="Сортировка и цена" value={sort}
           options={[
             ["new", "По поступлению"], ["old", "Сначала старые"],
@@ -91,7 +121,7 @@ export function Catalog({ products }: { products: Product[] }) {
           <ProductGrid items={items.slice((page - 1) * pageSize, page * pageSize)} />
         ) : (
           <div role="status" className="py-6">
-            <p>{favorites && !saved.length ? "В избранном пока нет предметов." : "Ничего не найдено. Измените запрос или фильтры."}</p>
+            <p>{collection && !group ? "Подборка недоступна." : favorites && !saved.length ? "В избранном пока нет предметов." : "Ничего не найдено. Измените запрос или фильтры."}</p>
             <a href="/catalog" className="underline">Весь каталог</a>
           </div>
         )}

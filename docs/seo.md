@@ -48,3 +48,9 @@
 | [Альбом «Здания и форштадты старого Омска»](https://magrarom.ru/product/podarochnyj-albom-zdaniya-i-forshtadty-starogo-omska/) | /catalog/zdaniya-i-forshtadty-starogo-omska |
 | [Альбом «Улицы старого Омска»](https://magrarom.ru/product/podarochnyj-albom-ulitsy-starogo-omska/) | /catalog/ulitsy-starogo-omska |
 | [Альбом «Городская жизнь старого Омска»](https://magrarom.ru/product/podarochnyj-albom-gorodskaya-zhizn-starogo-omska-iz-serii-gorod-omsk-na-pochtovyh-otkrytkah/) | /catalog/gorodskaya-zhizn-starogo-omska |
+
+## Ошибки и конфиденциальность
+
+Для отсутствующих страниц предусмотрена своя 404. Ошибки рендеринга обрабатывают error.tsx и global-error.tsx. Ответы самого прокси при недоступности приложения оформляются отдельно. В Chrome при ширинах 320, 390 и 1440 px проверены вёрстка 404, предпросмотр экрана 500, политика, каталог, страница салона и карточка. В каталоге проверены выбор подборки клавишей Enter и переход Tab. Аварийный сбой сервера не моделировали.
+
+Проект /privacy закрыт от индексации и исключён из sitemap. Перед публикацией подтвердить оператора, канал обращений, фактическую обработку и сроки хранения данных у сервера и аналитики, основания обработки, порядок удаления и настройки согласия. После согласования обновить текст, убрать отметку проекта и пересмотреть индексацию.

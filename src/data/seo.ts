@@ -6,6 +6,7 @@ export const indexable = process.env.NODE_ENV === "production" && origin === pro
   && process.env.NEXT_PUBLIC_SITE_INDEXABLE === "true";
 
 const pages = {
+  "/privacy": ["Политика конфиденциальности", "Как на сайте салона «АнтикварЪ» работают избранное, поиск и статистика посещений.", "room"],
   "/": ["Антикварный салон и кофейня в Омске", "Новые поступления антиквариата и винтажа, выбор салона, кофейня и новости салона «АнтикварЪ».", "room"],
   "/catalog": ["Коллекция салона", "Фарфор, серебро, эмаль, монеты и старинная техника в Омске. Поиск по названию и артикулу, выбор категории и цены.", "0"],
   "/about": ["О салоне", "Два антикварных салона в Омске. Открытки, монеты и фарфор, альбомы об Омске и кофейня на Интернациональной, 35.", "drinks"],
@@ -16,7 +17,7 @@ const pages = {
   "/news": ["Новости салона", "Публикации о коллекции, событиях салона и новинках кофейни «АнтикварЪ» в Омске.", "tea"],
 };
 
-export const publicPaths = Object.keys(pages);
+export const publicPaths = Object.keys(pages).filter(path => path !== "/privacy");
 
 export function pageMetadata(path: keyof typeof pages, filtered = false) {
   const [title, description, photo] = pages[path];

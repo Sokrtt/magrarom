@@ -11,12 +11,13 @@ export async function generateMetadata({ searchParams }: {
 
 export default async function CatalogPage() {
   await connection();
-  const products = await site.getCatalog();
+  const [products, categories, collections] = await Promise.all([site.getCatalog(), site.getCategories(), site.getCollections()]);
   return (
     <>
       <div className="crumb"><a href="/">Главная</a>　/　Каталог</div>
       <h1 className="title">Коллекция <em>салона</em></h1>
-      <Catalog products={products} />
+      <Catalog products={products} categories={categories}
+        collections={collections.map(({ slug, title, items }) => ({ slug, title, ids: items.map(item => item.id) }))} />
     </>
   );
 }

@@ -1,8 +1,9 @@
-import { selection } from "./selection";
+import { shell } from "./shell";
+import { collections, selection } from "./selection";
 import { cafeInvitation, news, publications, type NewsSummary, type Publication } from "./news";
 import { cafe, type CafeData } from "./cafe";
 import { gallery, branchPhotos, type Album } from "./gallery";
-import { products, omskAlbums } from "./products";
+import { products } from "./products";
 
 export interface Product {
   id: number;
@@ -23,33 +24,33 @@ export interface ProductDetails extends Product {
 
 export interface Category {
   name: string;
-  icon: "porcelain" | "camera" | "silver" | "coins" | "enamel" | "box";
+  icon: "porcelain" | "camera" | "silver" | "coins" | "enamel" | "box" | "book" | "postcard" | "train" | "crystal";
 }
 
-const city = "Омск";
-const branches = [
-  {
-    address: "ул. Ленина, 22", id: "lenina", cafe: false, point: "73.377246,54.979758",
-    guide: {
-      title: "От Юбилейного моста",
-      text: "Перейдите по мосту с Любинского проспекта на южный берег Оми. Продолжайте по улице Ленина до дома № 22.",
-    },
-  },
-  {
-    address: "ул. Интернациональная, 35", id: "international", cafe: true, point: "73.369432,54.991364",
-    guide: {
-      title: "От Соборной площади",
-      text: "Выйдите с площади на Интернациональную улицу. Салон и кофейня находятся в доме № 35.",
-    },
-  },
-].map(({ address, ...details }) => {
-  const destination = encodeURIComponent(city + ", " + address);
-  return {
-    address, ...details, ...branchPhotos[details.id],
-    map: "https://yandex.ru/maps/?text=" + destination,
-    route: "https://yandex.ru/maps/?rtext=~" + destination,
-  };
-});
+const homeCategories: Category[] = [
+  { name: "Фарфор", icon: "porcelain" },
+  { name: "Техника", icon: "camera" },
+  { name: "Серебро", icon: "silver" },
+  { name: "Нумизматика", icon: "coins" },
+  { name: "Эмаль", icon: "enamel" },
+  { name: "Для дома", icon: "box" },
+];
+
+const catalogCategories: Category[] = [
+  ...homeCategories,
+  { name: "Альбомы", icon: "book" },
+  { name: "Открытки", icon: "postcard" },
+  { name: "Модели", icon: "train" },
+  { name: "Хрусталь", icon: "crystal" },
+];
+
+export interface ProductCollection {
+  slug: string;
+  title: string;
+  items: Product[];
+}
+
+const branches = shell.branches.map(branch => ({ ...branch, ...branchPhotos[branch.id] }));
 
 export interface SiteSettings {
   name: string;
@@ -80,7 +81,6 @@ export interface HomeData {
 }
 
 export interface SalonInfo {
-  albums: Product[];
   description: string;
   image: string;
 }
@@ -93,6 +93,8 @@ export interface SiteSource {
   getPublication(slug: string): Promise<Publication | null>;
   getCafeInvitation(): Promise<{ image: string; description: string }>;
   getCafe(): Promise<CafeData>;
+  getCollections(): Promise<ProductCollection[]>;
+  getCategories(): Promise<Category[]>;
   getCatalog(): Promise<Product[]>;
   getProduct(slug: string): Promise<{ item: ProductDetails; related: Product[] } | null>;
   getHome(): Promise<HomeData>;
@@ -106,18 +108,11 @@ export const site: SiteSource = {
   async getSalon() {
     return {
       description: "Сначала мы открыли антикварный салон. Потом нам захотелось, чтобы среди старинных вещей можно было устроиться за столиком и выпить чашку кофе. Так у нас появилась кофейня.",
-      albums: omskAlbums.map(summary),
       image: "/demo/drinks.webp",
     };
   },
   async getSettings() {
-    return {
-      name: "АнтикварЪ",
-      description: "Антикварный салон и кофейня в Омске",
-      city,
-      branches,
-      market: "https://meshok.net/info/2353438/lots",
-    };
+    return { ...shell, branches };
   },
   async getGallery() {
     return [...branches.map(branch => branch.album), ...gallery].filter(album => album.photos.length);
@@ -133,6 +128,21 @@ export const site: SiteSource = {
   },
   async getCafe() {
     return cafe;
+  },
+  async getCategories() {
+    const names = new Set(products.map(product => product.category));
+    const known = catalogCategories.filter(category => names.delete(category.name));
+    return [...known, ...Array.from(names, (name): Category => ({ name, icon: "box" }))];
+  },
+  async getCollections() {
+    const bySku = new Map(products.map(item => [item.sku, item]));
+    return collections.map(({ slug, title, skus }) => ({
+      slug, title,
+      items: [...new Set(skus)].flatMap(sku => {
+        const product = bySku.get(sku);
+        return product ? [summary(product)] : [];
+      }),
+    })).filter(group => group.items.length > 0);
   },
   async getCatalog() {
     return products.map(summary);
@@ -151,14 +161,7 @@ export const site: SiteSource = {
     const bySku = new Map(products.map(item => [item.sku, item]));
     return {
       products: products.map(summary),
-      categories: [
-        { name: "Фарфор", icon: "porcelain" },
-        { name: "Техника", icon: "camera" },
-        { name: "Серебро", icon: "silver" },
-        { name: "Нумизматика", icon: "coins" },
-        { name: "Эмаль", icon: "enamel" },
-        { name: "Для дома", icon: "box" },
-      ],
+      categories: homeCategories,
       selection: {
         title: selection.title,
         items: [...new Set(selection.skus)].flatMap(sku => {

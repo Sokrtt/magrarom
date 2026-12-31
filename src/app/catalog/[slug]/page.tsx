@@ -27,6 +27,7 @@ export default async function ProductPage({ params }: Props) {
   const { item, related } = result;
   const path = "/catalog/" + item.slug;
   const categoryUrl = "/catalog?category=" + encodeURIComponent(item.category);
+  const groups = (await site.getCollections()).filter(group => group.items.some(product => product.id === item.id));
   const sold = item.status === "sold";
 
   return (
@@ -50,6 +51,12 @@ export default async function ProductPage({ params }: Props) {
           <div className="cost">{price(item)}</div>
           <p>{item.description}</p>
           <a className="cta" href={links.contacts}>Как добраться</a>
+          {groups.length > 0 && (
+            <nav className="themes" aria-label="Подборки с этим предметом">
+              <span>В подборках</span>
+              {groups.map(group => <a key={group.slug} href={"/catalog?collection=" + group.slug}>{group.title}</a>)}
+            </nav>
+          )}
           <details>
             <summary>Осмотр предмета</summary>
             <p>{!item.sku.startsWith("WP-") && "Артикул " + item.sku + " · "}{sold ? "Продано" : item.status === "available" ? "В наличии" : "Наличие уточняйте в салоне"}</p>

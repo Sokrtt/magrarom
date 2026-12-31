@@ -12,7 +12,7 @@ import { Footer, Header } from "./site-shell";
 import "./salon.css";
 
 async function About({ settings }: { settings: SiteSettings }) {
-  const [salon, home, gallery] = await Promise.all([site.getSalon(), site.getHome(), site.getGallery()]);
+  const [salon, home, gallery, collections] = await Promise.all([site.getSalon(), site.getHome(), site.getGallery(), site.getCollections()]);
   const photos = gallery.flatMap(album => album.photos.slice(0, 1)).slice(0, 4);
   return (
     <>
@@ -50,13 +50,13 @@ async function About({ settings }: { settings: SiteSettings }) {
           <Image fill unoptimized src={home.cafe.image} alt="Капучино в фарфоровой чашке" className="object-cover" />
         </div>
       </section>
-      {salon.albums.length > 0 && (
-        <Shelf title="Омск на открытках" tools={
-          <a href={links.catalog + "?category=" + encodeURIComponent("Альбомы")}>Все альбомы</a>
+      {collections.map(group => (
+        <Shelf key={group.slug} title={group.title} tools={
+          <a href={links.catalog + "?collection=" + group.slug}>Вся подборка</a>
         }>
-          {salon.albums.map(item => <ProductCard key={item.id} item={item} />)}
+          {group.items.map(item => <ProductCard key={item.id} item={item} />)}
         </Shelf>
-      )}
+      ))}
       <section>
         <div className="tools flex items-center">
           <h2>Загляните к нам</h2>

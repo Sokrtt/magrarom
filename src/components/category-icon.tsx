@@ -1,4 +1,9 @@
 const drawings = {
+  book: <><rect x="7" y="4" width="28" height="34" rx="3" fill="var(--glaze)"/><path d="M13 4v34m0-7h22M18 11h12v10H18zM18 26h8"/></>,
+  postcard: <g transform="rotate(-10 21 21)"><rect x="3" y="9" width="36" height="24" rx="2" fill="var(--glaze)"/><path d="M21 13v16m5-15h8v6h-8zM7 17h9m-9 5h8m-8 5h5"/></g>,
+  train: <><path d="M6 28V10h13v8h14l4 10z" fill="var(--glaze)"/><path d="M4 10h17M10 15h5v6h-5zM27 18l-2-9h8l-2 9M3 36h36"/><circle cx="13" cy="32" r="4"/><circle cx="29" cy="32" r="4"/></>,
+  crystal: <><path d="M4 11h34c-2 20-32 20-34 0Z" fill="var(--glaze)"/><path d="M21 26v9m-7 0h14M11 11l10 15 10-15M21 11v15M8 19h26"/></>,
+
   all: <><path d="M5 5h13v13H5zM5 24h13v13H5zM24 24h13v13H24z"/><path d="M30 3q0 8-8 9 8 1 8 9 1-8 9-9-8-1-9-9Z" fill="var(--glaze)"/></>,
   porcelain: <><path d="M15 5h12c-6 10 5 10 5 21 0 5-3 8-6 10H16C4 27 13 19 16 15q3-4-1-10Z" fill="var(--glaze)"/><path d="M14 37h14M16 13h10M21 34v-9q0-5 5-6M21 29q-5 0-6-5 4 0 6 5Zm0 3q3-5 6-4-1 4-6 4"/></>,
   camera: <><rect x="3" y="12" width="36" height="24" rx="4" fill="var(--glaze)"/><path d="M8 12V8h6v4m4 0 3-5h10l3 5M3 19h12m18 0h6M8 16h3"/><circle cx="24" cy="24" r="9" fill="var(--glaze)"/><circle cx="24" cy="24" r="5"/></>,

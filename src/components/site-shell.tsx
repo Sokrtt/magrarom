@@ -6,7 +6,7 @@ function Brand({ name }: { name: string }) {
   return <a className="brand block shrink-0" href="/" aria-label={name + " · Главная"} />;
 }
 
-export function Header({ settings, active }: { settings: SiteSettings; active?: "catalog" | "cafe" | "contacts" | "news" | "gallery" | "about" }) {
+export function Header({ settings, active }: { settings: Pick<SiteSettings, "name" | "market">; active?: "catalog" | "cafe" | "contacts" | "news" | "gallery" | "about" }) {
   return (
     <header id="top" className="relative flex items-center justify-between">
       <Brand name={settings.name} />
@@ -29,10 +29,12 @@ export function Header({ settings, active }: { settings: SiteSettings; active?: 
   );
 }
 
-export function Footer({ settings }: { settings: SiteSettings }) {
+export function Footer({ settings }: { settings: Pick<SiteSettings, "name" | "city" | "market"> & { branches: Pick<SiteSettings["branches"][number], "address" | "map">[] } }) {
   return (
     <footer>
-      <div><Brand name={settings.name} />Салон и кофейня в Омске</div>
+      <div><Brand name={settings.name} />Салон и кофейня в Омске
+        <a href="/privacy">Политика конфиденциальности</a>
+      </div>
       <div>
         <span className="label">Адреса · {settings.city}</span>
         {settings.branches.map(branch => (
