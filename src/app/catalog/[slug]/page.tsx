@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { metadataFor, origin } from "@/data/seo";
 import { Breadcrumbs, Schema } from "@/components/structured-data";
@@ -47,23 +48,19 @@ export default async function ProductPage({ params }: Props) {
       <article className="detail">
         <Gallery images={[item.image, ...(item.otherImages ?? [])]} name={item.name} />
         <div>
-          <Link prefetch={false} className="label product-category" href={categoryUrl}>{item.category}</Link>
+          <div className="detail-meta">
+            <Link prefetch={false} className="label product-category" href={categoryUrl}>{item.category}</Link>
+            <Favorite inline item={{ id: item.id, name: item.name }} />
+          </div>
           <h1 className="title">{item.name}</h1>
           <div className="cost">{price(item)}</div>
           <p>{item.description}</p>
           <Link prefetch={false} className="cta" href={links.contacts}>Как добраться</Link>
-          {groups.length > 0 && (
-            <nav className="themes" aria-label="Подборки с этим предметом">
-              <span>В подборках</span>
-              {groups.map(group => <Link prefetch={false} key={group.slug} href={"/catalog?collection=" + group.slug}>{group.title}</Link>)}
-            </nav>
-          )}
           <details>
             <summary>Осмотр предмета</summary>
             <p>{!item.sku.startsWith("WP-") && "Артикул " + item.sku + " · "}{sold ? "Продано" : item.status === "available" ? "В наличии" : "Наличие уточняйте в салоне"}</p>
             {!sold && <p>Перед визитом уточните, в каком филиале можно осмотреть предмет, его размеры и состояние.</p>}
             <div className="item-actions flex flex-wrap gap-4">
-              <Favorite text item={{ id: item.id, name: item.name }} />
               <Share />
               <Link prefetch={false} href={links.contacts}>Связаться с салоном</Link>
               {!sold && item.meshokUrl && <a href={item.meshokUrl} target="_blank" rel="noopener">Лот на Мешке</a>}
@@ -71,13 +68,33 @@ export default async function ProductPage({ params }: Props) {
           </details>
         </div>
       </article>
-      <section className="related">
-        <div className="tools flex items-center">
-          <h2>Ещё в коллекции</h2>
-          <Link prefetch={false} href="/catalog">Весь каталог</Link>
-        </div>
-        <ProductGrid items={related} />
-      </section>
+      {groups.length > 0 && (
+        <section className="item-collections" aria-label="Подборки с этим предметом">
+          {groups.map(group => (
+            <Link prefetch={false} key={group.slug} href={"/catalog?collection=" + encodeURIComponent(group.slug)}>
+              <div className="collection-preview">
+                {group.items.filter(product => product.id !== item.id).concat(item).slice(0, 3).map(product => (
+                  <Image key={product.id} unoptimized src={product.image} width={88} height={88} alt="" />
+                ))}
+              </div>
+              <div>
+                <span>Предмет из подборки</span>
+                <h2>{group.title}</h2>
+              </div>
+              <span className="collection-action">Смотреть подборку</span>
+            </Link>
+          ))}
+        </section>
+      )}
+      {related.length > 0 && (
+        <section className="related">
+          <div className="tools flex items-center">
+            <h2>Ещё в коллекции</h2>
+            <Link prefetch={false} href={categoryUrl}>Вся категория</Link>
+          </div>
+          <ProductGrid items={related} />
+        </section>
+      )}
     </>
   );
 }

@@ -151,8 +151,7 @@ export const site: SiteSource = {
     const item = products.find(product => product.slug === slug);
     if (!item) return null;
     const related = products
-      .filter(product => product.id !== item.id)
-      .sort((a, b) => Number(b.category === item.category) - Number(a.category === item.category))
+      .filter(product => product.id !== item.id && product.category === item.category && product.status !== "sold")
       .slice(0, 4)
       .map(summary);
     return { item, related };

@@ -62,14 +62,15 @@ export function Heart() {
   );
 }
 
-export function Favorite({ item, text = false }: { item: Pick<Product, "id" | "name">; text?: boolean }) {
+export function Favorite({ item, inline = false }: { item: Pick<Product, "id" | "name">; inline?: boolean }) {
   const { saved, toggle } = useFavorites();
   const active = saved.includes(item.id);
   return (
-    <button className={text ? "favorite-text" : "save absolute grid place-items-center"}
-      aria-label={text ? undefined : "Избранное · " + item.name}
+    <button type="button" className={"save grid place-items-center " + (inline ? "detail-save" : "absolute")}
+      aria-label={"Избранное · " + item.name}
+      title={active ? "Убрать из избранного" : "Добавить в избранное"}
       aria-pressed={active} onClick={() => toggle(item.id)}>
-      {text ? (active ? "Убрать из избранного" : "В избранное") : <Heart />}
+      <Heart />
     </button>
   );
 }
