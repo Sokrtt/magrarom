@@ -43,6 +43,16 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   return <Favorites.Provider value={{ saved, toggle }}>{children}</Favorites.Provider>;
 }
 
+export function FavoritesLink() {
+  const count = useContext(Favorites)?.saved.length ?? 0;
+  return (
+    <a className="saved-link" href="/favorites" aria-label={"Избранное, сохранено предметов " + count}>
+      <Heart /><span>Избранное</span>
+      {count > 0 && <b>{count}</b>}
+    </a>
+  );
+}
+
 export function Heart() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">

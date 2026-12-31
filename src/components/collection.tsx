@@ -41,7 +41,7 @@ export function Collection({ products, categories }: CollectionProps) {
             <CategoryIcon icon={icon} />{name}
           </a>
         ))}
-        <a className="fav" href={links.catalog + "?favorites=1"}><Heart />Избранное</a>
+        <a className="fav" href="/favorites"><Heart />Избранное</a>
       </div>
       <Shelf
         title={search ? "Результаты поиска" : "Новые поступления"}

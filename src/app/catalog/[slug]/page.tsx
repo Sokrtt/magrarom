@@ -46,7 +46,7 @@ export default async function ProductPage({ params }: Props) {
       <article className="detail">
         <Gallery images={[item.image, ...(item.otherImages ?? [])]} name={item.name} />
         <div>
-          <div className="label">{item.category}</div>
+          <a className="label product-category" href={categoryUrl}>{item.category}</a>
           <h1 className="title">{item.name}</h1>
           <div className="cost">{price(item)}</div>
           <p>{item.description}</p>

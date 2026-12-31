@@ -138,3 +138,60 @@ footer .brand { width: 165px; }
 }
 .sections .fav svg { height: 30px; margin: 4px; stroke-width: 1.4; }
 .sections .all svg, .sections button[aria-pressed=true] svg { stroke: white; }
+
+.product-category {
+  color: var(--color-forest);
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  min-height: 24px;
+  line-height: 24px;
+  text-decoration: underline;
+  text-decoration-color: #94aca5;
+  text-underline-offset: 3px;
+}
+.product-category:hover { text-decoration-color: currentColor; }
+.saved-link {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 40px;
+  min-height: 40px;
+  font-size: 15px;
+  color: var(--color-forest);
+}
+.saved-link svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.saved-link:hover svg { fill: var(--color-mint); }
+.saved-link b {
+  border-radius: 30px;
+  background: var(--color-forest);
+  color: white;
+  padding: 3px 5px;
+  font: 12px/1 var(--font-sans);
+}
+@media (max-width: 1290px) {
+  .saved-link span { display: none; }
+  .saved-link b { position: absolute; right: -4px; top: -1px; }
+  header { gap: 1vw; }
+  header nav { gap: 1.6vw; }
+}
+@media (max-width: 1060px) {
+  header .market { font-size: 0; padding: 9px; }
+  header .market::before { content: "Мешок"; font-size: 12px; }
+}
+@media (max-width: 860px) {
+  header nav { gap: 7px; }
+  header .brand { width: 125px; }
+}
+@media (max-width: 760px) {
+  header { gap: 10px; }
+  header .brand { width: clamp(110px, 34vw, 175px); }
+  .saved-link { margin-left: auto; }
+  .coffeeLink { margin: 0; }
+}
+@media (max-width: 370px) {
+  header { gap: 6px; }
+  .coffeeLink { padding-inline: 7px; }
+}
