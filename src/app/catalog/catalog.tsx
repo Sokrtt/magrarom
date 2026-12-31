@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { Dropdown } from "@/components/dropdown";
 
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { Categories } from "./categories";
 import { productSearch } from "@/data/search";
@@ -24,13 +24,34 @@ interface CatalogProps {
 
 export function Catalog({ products, categories, collections, savedOnly = false }: CatalogProps) {
   const params = useSearchParams();
-  const { saved } = useFavorites();
+  const router = useRouter();
+  const { ready, saved } = useFavorites();
+  const [showAllSaved, setShowAllSaved] = useState(false);
   const [showPrice, setShowPrice] = useState(false);
   const collection = params.get("collection");
   const group = collections.find(entry => entry.slug === collection);
   const members = new Set(group?.ids);
   const favorites = savedOnly || params.get("favorites") === "1";
-  const category = params.get("category") ?? "";
+  const requestedCategory = params.get("category") ?? "";
+  const savedIds = new Set(saved);
+  const savedProducts = products.filter(item => savedIds.has(item.id));
+  const savedCounts = new Map<string, number>();
+  for (const product of savedProducts) {
+    savedCounts.set(product.category, (savedCounts.get(product.category) ?? 0) + 1);
+  }
+  const category = favorites && ready && !savedCounts.has(requestedCategory) ? "" : requestedCategory;
+  const savedCategories = categories.filter(({ name }) => savedCounts.has(name));
+  const visibleSaved = showAllSaved ? savedCategories :
+    savedCategories.filter(({ name }, index) => index < 4 || name === category);
+
+  useEffect(() => {
+    if (category !== requestedCategory) {
+      const url = new URL(location.href);
+      url.searchParams.delete("category");
+      url.searchParams.delete("page");
+      history.replaceState(null, "", url);
+    }
+  }, [category, requestedCategory]);
   const sort = params.get("sort") || "new";
   const search = params.get("q") ?? "";
   const matches = productSearch(search);
@@ -55,8 +76,7 @@ export function Catalog({ products, categories, collections, savedOnly = false }
     }
   }
 
-  const savedIds = new Set(saved);
-  const available = favorites ? products.filter(item => savedIds.has(item.id)) : products;
+  const available = favorites ? savedProducts : products;
   const candidates = available.filter(item => {
     if (min || max) {
       if (item.priceKopecks === null) return false;
@@ -72,13 +92,16 @@ export function Catalog({ products, categories, collections, savedOnly = false }
 
   const counts = new Map<string, number>();
   const eligible = new Set<number>();
-  const items = candidates.filter(item => {
-    const inGroup = !collection || members.has(item.id);
-    const inCategory = !category || category === item.category;
-    if (inGroup) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
-    if (inCategory) eligible.add(item.id);
-    return inGroup && inCategory;
-  });
+  // Из избранного меню ведёт в общий каталог, поэтому его счётчики независимы от локального поиска.
+  for (const item of favorites ? products : candidates) {
+    if (favorites || !collection || members.has(item.id)) {
+      counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
+    }
+    if (favorites || !category || category === item.category) eligible.add(item.id);
+  }
+  const items = candidates.filter(item =>
+    (!collection || members.has(item.id)) && (!category || category === item.category)
+  );
   const categoryOptions = categories.map(({ name }) => ({ name, value: name, count: counts.get(name) ?? 0 }));
   const collectionOptions = collections.map(({ title, slug, ids }) => ({
     name: title, value: slug, count: ids.filter(id => eligible.has(id)).length,
@@ -95,22 +118,47 @@ export function Catalog({ products, categories, collections, savedOnly = false }
         <label className="catalog-search">
           <Search size={20} aria-hidden="true" />
           <input type="search" aria-label="Поиск по названию, категории или артикулу"
-            placeholder="Название или артикул"
+            placeholder={favorites ? "Поиск в избранном" : "Название или артикул"}
             value={search} onChange={event => update({ q: event.target.value })} />
         </label>
       </div>
       <div className="catalog-body">
-        <Categories categories={categoryOptions} collections={collectionOptions} category={category}
-          collection={collection ?? ""} total={available.length} filtered={Boolean(category || collection || search || min || max)} onChange={selection => {
+        <Categories categories={categoryOptions} collections={collectionOptions}
+          category={favorites ? "" : category} collection={favorites ? "" : collection ?? ""}
+          favorites={favorites} savedCount={savedProducts.length} total={products.length}
+          filtered={Boolean(category || collection || search || min || max)} onChange={selection => {
+            if (favorites) {
+              const query = selection === "all" ? "" : "?" + new URLSearchParams(selection);
+              router.push("/catalog" + query);
+              return;
+            }
             if (selection === "all") resetFilters();
             else update(selection);
             const top = document.querySelector(".catalog-body")?.getBoundingClientRect().top;
             if (top !== undefined && top < 0) window.scrollBy(0, top - 12);
           }} />
         <div className="catalog-list">
-          {(category || collection || search || min || max) && (
+          {favorites && savedCategories.length > 0 && (
+            <div className="saved-categories" role="group" aria-label="Категории в избранном">
+              <button aria-pressed={!category} onClick={() => update({ category: "" })}>
+                Все <span>{savedProducts.length}</span>
+              </button>
+              {visibleSaved.map(({ name }) => (
+                <button key={name} aria-pressed={name === category}
+                  onClick={() => update({ category: category === name ? "" : name })}>
+                  {name} <span>{savedCounts.get(name)}</span>
+                </button>
+              ))}
+              {savedCategories.length > 4 && (showAllSaved || visibleSaved.length < savedCategories.length) && (
+                <button aria-expanded={showAllSaved} onClick={() => setShowAllSaved(!showAllSaved)}>
+                  {showAllSaved ? "Свернуть" : "Ещё " + (savedCategories.length - visibleSaved.length)}
+                </button>
+              )}
+            </div>
+          )}
+          {((!favorites && category) || collection || search || min || max) && (
             <div className="current-selection">
-              {category && <button onClick={() => update({ category: "" })} aria-label={"Убрать категорию " + category}>
+              {!favorites && category && <button onClick={() => update({ category: "" })} aria-label={"Убрать категорию " + category}>
                 {category}<X size={16} aria-hidden="true" />
               </button>}
               {collection && <button onClick={() => update({ collection: "" })} aria-label={"Убрать подборку " + (group?.title ?? "")}>
@@ -149,7 +197,7 @@ export function Catalog({ products, categories, collections, savedOnly = false }
               <ProductGrid items={items.slice((page - 1) * pageSize, page * pageSize)} />
             ) : (
               <div role="status" className="py-6">
-                <p>{collection && !group ? "Подборка недоступна." : favorites && !saved.length ? "Нажимайте на сердечко на фотографии, чтобы сохранить предмет здесь." : "Ничего не найдено. Измените запрос или фильтры."}</p>
+                <p>{collection && !group ? "Подборка недоступна." : favorites && !savedProducts.length ? "Нажимайте на сердечко на фотографии, чтобы сохранить предмет здесь." : "Ничего не найдено. Измените запрос или фильтры."}</p>
                 <Link prefetch={false} href="/catalog" className="underline">Весь каталог</Link>
               </div>
             )}

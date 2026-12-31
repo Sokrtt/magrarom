@@ -6,7 +6,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { Product } from "@/data";
 
 const favoritesKey = "antikvar-picks";
-const Favorites = createContext<{ saved: number[]; toggle: (id: number) => void } | null>(null);
+const Favorites = createContext<{ ready: boolean; saved: number[]; toggle: (id: number) => void } | null>(null);
 
 export function useFavorites() {
   const value = useContext(Favorites);
@@ -15,6 +15,7 @@ export function useFavorites() {
 }
 
 export function FavoritesProvider({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
   const [saved, setSaved] = useState<number[]>([]);
   useEffect(() => {
     function restore() {
@@ -26,6 +27,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       }
     }
     restore();
+    setReady(true);
     window.addEventListener("storage", restore);
     return () => window.removeEventListener("storage", restore);
   }, []);
@@ -41,7 +43,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  return <Favorites.Provider value={{ saved, toggle }}>{children}</Favorites.Provider>;
+  return <Favorites.Provider value={{ ready, saved, toggle }}>{children}</Favorites.Provider>;
 }
 
 export function FavoritesLink() {
