@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Check, Heart, LayoutGrid, Search, X } from "lucide-react";
+import { Check, LayoutGrid, Search, X } from "lucide-react";
 
 type Option = { name: string; value: string; count: number };
 type Filters = { category?: string; collection?: string };
@@ -42,7 +42,6 @@ function Directory({ categories, collections, category, collection, total, favor
         {showFavorites && (
           <Link href="/favorites" prefetch={false} aria-current={favorites ? "page" : undefined}
             className="directory-favorites" onNavigate={onNavigate}>
-            <Heart size={18} aria-hidden="true" fill={favorites ? "currentColor" : "none"} />
             Избранное <span>{savedCount}</span>
           </Link>
         )}
