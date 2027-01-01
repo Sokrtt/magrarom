@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SectionLink } from "@/components/section-link";
 import { ProductCard } from "@/components/products";
 import { pageMetadata } from "@/data/seo";
 import Image from "next/image";
@@ -27,21 +27,21 @@ export default async function Home() {
             <Image fill unoptimized src={cafe.image} alt="" className="object-cover" />
           </div>
           <div>
-            <h2><Link prefetch={false} href={links.cafe}>{cafe.title}</Link></h2>
+            <h2><SectionLink href={links.cafe}>{cafe.title}</SectionLink></h2>
             <p>{cafe.description}</p>
           </div>
-          <Link prefetch={false} className="cta" href={links.menu}>Открыть меню</Link>
+          <SectionLink className="cta" href={links.menu}>Открыть меню</SectionLink>
         </section>
         {selection.items.length > 0 && (
-          <Shelf title={selection.title} tools={<Link prefetch={false} href={links.catalog}>Весь каталог</Link>}>
+          <Shelf title={selection.title} tools={<SectionLink href={links.catalog}>Весь каталог</SectionLink>}>
             {selection.items.map(item => <ProductCard key={item.id} item={item} />)}
           </Shelf>
         )}
-        <Shelf title="Новости салона" news tools={<Link prefetch={false} href={links.news}>Все новости</Link>}>
+        <Shelf title="Новости салона" news tools={<SectionLink href={links.news}>Все новости</SectionLink>}>
           {news.map(article => <NewsCard key={article.slug} article={article} heading="h3" />)}
         </Shelf>
         <div className="quick grid grid-cols-2">
-          <Link prefetch={false} href={links.contacts}>Как добраться</Link>
+          <SectionLink href={links.contacts}>Как добраться</SectionLink>
           <a href={settings.market} target="_blank" rel="noopener">Лоты на Мешке</a>
         </div>
       </main>

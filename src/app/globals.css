@@ -206,3 +206,25 @@ footer .brand { width: 165px; }
   header { gap: 6px; }
   .coffeeLink { padding-inline: 7px; }
 }
+
+.transition-status {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: 3px;
+  pointer-events: none;
+  background: var(--color-mint);
+  animation: show-transition .12s .15s backwards;
+}
+.transition-status::after {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--color-forest);
+}
+@keyframes show-transition { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .transition-status::after { animation: advance-transition 1s ease-in-out infinite alternate; }
+  @keyframes advance-transition { to { transform: translateX(150%); } }
+}

@@ -52,6 +52,8 @@ export function Catalog({ products, categories, collections, savedOnly = false }
       history.replaceState(null, "", url);
     }
   }, [category, requestedCategory]);
+  if (favorites && !ready) return <p role="status" className="py-12">Загружаем избранное…</p>;
+
   const sort = params.get("sort") || "new";
   const search = params.get("q") ?? "";
   const matches = productSearch(search);
