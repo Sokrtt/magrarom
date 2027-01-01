@@ -15,15 +15,15 @@ import { links } from "./links";
 import { Shelf } from "./shelf";
 
 type CollectionProps = Pick<HomeData, "products" | "categories">;
+const arrivalsLimit = 20;
 
 export function Collection({ products, categories }: CollectionProps) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("new");
 
   const search = query.trim().toLowerCase();
-  const matches = products.filter(productSearch(search));
+  const matches = search ? products.filter(productSearch(search)) : products.slice(0, arrivalsLimit);
   if (sort !== "new") matches.sort((a, b) => byPrice(a, b, sort === "asc" ? 1 : -1));
-
 
   return (
     <>
