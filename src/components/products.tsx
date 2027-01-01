@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "./section-link";
 import Image from "next/image";
 import type { Product } from "@/data";
 import { Favorite } from "./favorites";
@@ -13,20 +13,20 @@ export function price(item: Product) {
 export function ProductCard({ item, first = false }: { item: Product; first?: boolean }) {
   return (
     <div className="product relative flex flex-col">
-      <Link prefetch={false} className="plate" href={"/catalog/" + item.slug} aria-label={item.name}>
+      <IntentLink className="plate" href={"/catalog/" + item.slug} aria-label={item.name}>
         <span className="mount relative block aspect-square overflow-hidden">
           <Image unoptimized fill src={item.image} alt=""
             loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"}
             className={item.category === "Альбомы" ? "object-contain" : "object-cover"} />
         </span>
-      </Link>
-      <Link prefetch={false} className="label product-category" href={"/catalog?category=" + encodeURIComponent(item.category)}>{item.category}</Link>
-      <Link prefetch={false} className="flex flex-col grow" href={"/catalog/" + item.slug}>
+      </IntentLink>
+      <IntentLink className="label product-category" href={"/catalog?category=" + encodeURIComponent(item.category)}>{item.category}</IntentLink>
+      <IntentLink className="flex flex-col grow" href={"/catalog/" + item.slug}>
         <span className="name">{item.name}</span>
         <span className="price">
           {price(item)}
         </span>
-      </Link>
+      </IntentLink>
       <Favorite item={item} />
     </div>
   );

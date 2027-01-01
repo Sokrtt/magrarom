@@ -20,7 +20,7 @@ export function StatusPage({ code, retry }: { code: 404 | 500; retry?: () => voi
             ? "Возможно, адрес изменился. Попробуйте найти предмет в каталоге по названию или артикулу."
             : "Попробуйте загрузить страницу ещё раз. Если ошибка повторится, вернитесь чуть позже."}</p>
           <div className="status-actions">
-            {missing ? <Link prefetch={false} href="/catalog">Перейти в каталог</Link> : <button onClick={retry}>Повторить попытку</button>}
+            {missing ? <Link prefetch href="/catalog">Перейти в каталог</Link> : <button onClick={retry}>Повторить попытку</button>}
             <Link prefetch={false} href="/">На главную</Link>
           </div>
         </div>

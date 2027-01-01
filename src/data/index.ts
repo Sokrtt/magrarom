@@ -1,3 +1,4 @@
+import { arrivalsLimit, createCatalog, type CatalogPage } from "./catalog";
 import { shell } from "./shell";
 import { collections, selection } from "./selection";
 import { cafeInvitation, news, publications, type NewsSummary, type Publication } from "./news";
@@ -95,7 +96,9 @@ export interface SiteSource {
   getCafe(): Promise<CafeData>;
   getCollections(): Promise<ProductCollection[]>;
   getCategories(): Promise<Category[]>;
-  getCatalog(): Promise<Product[]>;
+  getCatalogPreviews(): Promise<string[]>;
+  getCatalogPage(query: string, saved?: number[]): Promise<CatalogPage>;
+  getProductSlugs(): Promise<string[]>;
   getProduct(slug: string): Promise<{ item: ProductDetails; related: Product[] } | null>;
   getHome(): Promise<HomeData>;
 }
@@ -103,6 +106,8 @@ export interface SiteSource {
 function summary({ id, slug, sku, name, category, priceKopecks, image, status }: ProductDetails): Product {
   return { id, slug, sku, name, category, priceKopecks, image, status };
 }
+
+const selectPage = createCatalog(products.map(summary), collections);
 
 export const site: SiteSource = {
   async getSalon() {
@@ -144,8 +149,14 @@ export const site: SiteSource = {
       }),
     })).filter(group => group.items.length > 0);
   },
-  async getCatalog() {
-    return products.map(summary);
+  async getCatalogPreviews() {
+    return products.slice(0, 3).map(item => item.image);
+  },
+  async getCatalogPage(query, saved) {
+    return selectPage(query, saved);
+  },
+  async getProductSlugs() {
+    return products.map(item => item.slug);
   },
   async getProduct(slug) {
     const item = products.find(product => product.slug === slug);
@@ -159,7 +170,7 @@ export const site: SiteSource = {
   async getHome() {
     const bySku = new Map(products.map(item => [item.sku, item]));
     return {
-      products: products.map(summary),
+      products: products.slice(0, arrivalsLimit).map(summary),
       categories: homeCategories,
       selection: {
         title: selection.title,

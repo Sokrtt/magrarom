@@ -31,7 +31,7 @@ async function About({ settings }: { settings: SiteSettings }) {
       <section>
         <div className="tools flex items-center">
           <h2>Что есть в салоне</h2>
-          <Link prefetch={false} href={links.catalog}>Весь каталог</Link>
+          <Link prefetch href={links.catalog}>Весь каталог</Link>
         </div>
         <div className="sections grid">
           {home.categories.map(({ name, icon }) => (

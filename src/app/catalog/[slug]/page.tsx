@@ -13,7 +13,7 @@ import { Gallery } from "./actions";
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
-  return (await site.getCatalog()).map(({ slug }) => ({ slug }));
+  return (await site.getProductSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -43,7 +43,7 @@ export default async function ProductPage({ params }: Props) {
         },
       }} />
       <nav className="crumb" aria-label="Хлебные крошки">
-        <Link prefetch={false} href="/">Главная</Link>　/　<Link prefetch={false} href="/catalog">Каталог</Link>　/　<Link prefetch={false} href={categoryUrl}>{item.category}</Link>
+        <Link prefetch={false} href="/">Главная</Link>　/　<Link prefetch href="/catalog">Каталог</Link>　/　<Link prefetch={false} href={categoryUrl}>{item.category}</Link>
       </nav>
       <article className="detail">
         <Gallery images={[item.image, ...(item.otherImages ?? [])]} name={item.name} />

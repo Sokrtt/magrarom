@@ -244,3 +244,10 @@ html:has(.mobile-directory[open]) { overflow: hidden; }
   .saved-categories { margin-bottom: 12px; gap: 6px; }
   .saved-categories button { padding-inline: 12px; font-size: 15px; }
 }
+
+.catalog-results nav button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+}
+.catalog-results nav button:hover { background: var(--color-sand); }

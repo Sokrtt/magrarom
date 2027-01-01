@@ -3,10 +3,11 @@
 import { SectionLink } from "./section-link";
 import { goal } from "./analytics";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useCatalogPage } from "@/data/use-catalog-page";
 import type { Product } from "@/data";
 
 const favoritesKey = "antikvar-picks";
-const Favorites = createContext<{ ready: boolean; saved: number[]; toggle: (id: number) => void } | null>(null);
+const Favorites = createContext<{ ready: boolean; saved: number[]; savedPage: ReturnType<typeof useCatalogPage>; toggle: (id: number) => void } | null>(null);
 
 export function useFavorites() {
   const value = useContext(Favorites);
@@ -17,6 +18,7 @@ export function useFavorites() {
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [saved, setSaved] = useState<number[]>([]);
+  const savedPage = useCatalogPage("", undefined, saved, saved.length > 0);
   useEffect(() => {
     function restore() {
       try {
@@ -43,7 +45,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  return <Favorites.Provider value={{ ready, saved, toggle }}>{children}</Favorites.Provider>;
+  return <Favorites.Provider value={{ ready, saved, savedPage, toggle }}>{children}</Favorites.Provider>;
 }
 
 export function FavoritesLink() {

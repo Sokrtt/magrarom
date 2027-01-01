@@ -7,56 +7,53 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, Search, X } from "lucide-react";
 import { Categories } from "./categories";
-import { productSearch } from "@/data/search";
-import type { Category, Product } from "@/data";
-import { byPrice } from "@/data/sort";
+import { catalogQuery, pageSize, type CatalogPage } from "@/data/catalog";
+import { useCatalogPage } from "@/data/use-catalog-page";
 import { useFavorites } from "@/components/favorites";
 import { ProductGrid } from "@/components/products";
 
-const pageSize = 16;
-
-interface CatalogProps {
-  savedOnly?: boolean;
-  products: Product[];
-  categories: Category[];
-  collections: { slug: string; title: string; ids: number[] }[];
+function pageNumbers(page: number, pages: number) {
+  if (pages <= 5) return Array.from({ length: pages }, (_, index) => index + 1);
+  const start = Math.max(2, Math.min(page - 1, pages - 3));
+  const numbers = Array.from({ length: 3 }, (_, index) => start + index);
+  return [1, ...numbers, pages];
 }
 
-export function Catalog({ products, categories, collections, savedOnly = false }: CatalogProps) {
+export function Catalog({ initial, savedOnly = false }: { initial: CatalogPage; savedOnly?: boolean }) {
   const params = useSearchParams();
   const router = useRouter();
-  const { ready, saved } = useFavorites();
+  const { ready, saved, savedPage } = useFavorites();
   const [showAllSaved, setShowAllSaved] = useState(false);
   const [showPrice, setShowPrice] = useState(false);
   const collection = params.get("collection");
-  const group = collections.find(entry => entry.slug === collection);
-  const members = new Set(group?.ids);
   const favorites = savedOnly || params.get("favorites") === "1";
-  const requestedCategory = params.get("category") ?? "";
-  const savedIds = new Set(saved);
-  const savedProducts = products.filter(item => savedIds.has(item.id));
-  const savedCounts = new Map<string, number>();
-  for (const product of savedProducts) {
-    savedCounts.set(product.category, (savedCounts.get(product.category) ?? 0) + 1);
-  }
-  const category = favorites && ready && !savedCounts.has(requestedCategory) ? "" : requestedCategory;
-  const savedCategories = categories.filter(({ name }) => savedCounts.has(name));
+  const query = catalogQuery(params);
+  const showSavedPage = favorites && saved.length > 0 && !query;
+  const empty = favorites && !saved.length;
+  const request = useCatalogPage(empty ? initial.query : query, initial,
+    favorites && !empty ? saved : undefined, !showSavedPage);
+  const result = showSavedPage ? savedPage : request;
+  const data = result.page ?? result.previous ?? initial;
+  const { categories, collections, savedCategories, items, page, total, found } = data;
+  const savedCount = favorites ? savedCategories.reduce((sum, option) => sum + option.count, 0) : saved.length;
+  const group = collections.find(entry => entry.value === collection);
+  const category = params.get("category") ?? "";
   const visibleSaved = showAllSaved ? savedCategories :
     savedCategories.filter(({ name }, index) => index < 4 || name === category);
 
   useEffect(() => {
-    if (category !== requestedCategory) {
+    if (favorites && ready && result.page && category && !savedCategories.some(option => option.name === category)) {
       const url = new URL(location.href);
       url.searchParams.delete("category");
       url.searchParams.delete("page");
       history.replaceState(null, "", url);
     }
-  }, [category, requestedCategory]);
+  }, [category, favorites, ready, result.page, savedCategories]);
   if (favorites && !ready) return <p role="status" className="py-12">Загружаем избранное…</p>;
 
+  const pages = Math.ceil(found / pageSize);
   const sort = params.get("sort") || "new";
   const search = params.get("q") ?? "";
-  const matches = productSearch(search);
   const min = params.get("minPrice") ?? "";
   const max = params.get("maxPrice") ?? "";
 
@@ -79,48 +76,18 @@ export function Catalog({ products, categories, collections, savedOnly = false }
     }
   }
 
-  const available = favorites ? savedProducts : products;
-  const candidates = available.filter(item => {
-    if (min || max) {
-      if (item.priceKopecks === null) return false;
-      if (min && item.priceKopecks < Number(min) * 100) return false;
-      if (max && item.priceKopecks > Number(max) * 100) return false;
-    }
-    return matches(item);
-  });
   function resetFilters() {
     setShowPrice(false);
     update({ category: "", collection: "", q: "", minPrice: "", maxPrice: "" });
   }
 
-  const counts = new Map<string, number>();
-  const eligible = new Set<number>();
-  // Из избранного меню ведёт в общий каталог, поэтому его счётчики независимы от локального поиска.
-  for (const item of favorites ? products : candidates) {
-    if (favorites || !collection || members.has(item.id)) {
-      counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
-    }
-    if (favorites || !category || category === item.category) eligible.add(item.id);
-  }
-  const items = candidates.filter(item =>
-    (!collection || members.has(item.id)) && (!category || category === item.category)
-  );
-  const categoryOptions = categories.map(({ name }) => ({ name, value: name, count: counts.get(name) ?? 0 }));
-  const collectionOptions = collections.map(({ title, slug, ids }) => ({
-    name: title, value: slug, count: ids.filter(id => eligible.has(id)).length,
-  }));
-  if (sort === "asc" || sort === "desc") items.sort((a, b) => byPrice(a, b, sort === "asc" ? 1 : -1));
-  if (sort === "old") items.reverse();
-  const pages = Math.ceil(items.length / pageSize);
-  const page = Math.max(1, Math.min(pages, Number.parseInt(params.get("page") || "1", 10) || 1));
-
   return (
     <>
       <h1 className="title catalog-heading">{favorites ? "Избранное" : <>Коллекция <em>салона</em></>}</h1>
       <div className="catalog-body">
-        <Categories categories={categoryOptions} collections={collectionOptions}
+        <Categories categories={categories} collections={collections}
           category={favorites ? "" : category} collection={favorites ? "" : collection ?? ""}
-          favorites={favorites} savedCount={savedProducts.length} total={products.length}
+          favorites={favorites} savedCount={savedCount} total={total}
           filtered={Boolean(category || collection || search || min || max)} onChange={selection => {
             if (favorites) {
               const query = selection === "all" ? "" : "?" + new URLSearchParams(selection);
@@ -160,12 +127,12 @@ export function Catalog({ products, categories, collections, savedOnly = false }
           {favorites && savedCategories.length > 0 && (
             <div className="saved-categories" role="group" aria-label="Категории в избранном">
               <button aria-pressed={!category} onClick={() => update({ category: "" })}>
-                Все <span>{savedProducts.length}</span>
+                Все <span>{savedCount}</span>
               </button>
-              {visibleSaved.map(({ name }) => (
+              {visibleSaved.map(({ name, count }) => (
                 <button key={name} aria-pressed={name === category}
                   onClick={() => update({ category: category === name ? "" : name })}>
-                  {name} <span>{savedCounts.get(name)}</span>
+                  {name} <span>{count}</span>
                 </button>
               ))}
               {savedCategories.length > 4 && (showAllSaved || visibleSaved.length < savedCategories.length) && (
@@ -177,7 +144,7 @@ export function Catalog({ products, categories, collections, savedOnly = false }
           )}
           <div className="current-selection">
             <span id="count" className={showCount ? undefined : "sr-only"} aria-live="polite">
-              Найдено: {items.length}
+              {result.page ? "Найдено: " + found : result.failed ? "Ошибка загрузки" : "Обновляем…"}
             </span>
             {((!favorites && category) || collection || showCount) && (
               <>
@@ -192,8 +159,8 @@ export function Catalog({ products, categories, collections, savedOnly = false }
                 {!favorites && category && <button onClick={() => update({ category: "" })} aria-label={"Убрать категорию " + category}>
                   {category}<X size={16} aria-hidden="true" />
                 </button>}
-                {collection && <button onClick={() => update({ collection: "" })} aria-label={"Убрать подборку " + (group?.title ?? "")}>
-                  {group?.title ?? "Подборка недоступна"}<X size={16} aria-hidden="true" />
+                {collection && <button onClick={() => update({ collection: "" })} aria-label={"Убрать подборку " + (group?.name ?? "")}>
+                  {group?.name ?? "Подборка недоступна"}<X size={16} aria-hidden="true" />
                 </button>}
                 {(search.trim() || [category, collection, priceLabel].filter(Boolean).length > 1) && (
                   <button className="clear-filters" onClick={resetFilters}>Сбросить всё</button>
@@ -201,20 +168,31 @@ export function Catalog({ products, categories, collections, savedOnly = false }
               </>
             )}
           </div>
-          <div className="catalog-results">
-            {items.length ? (
-              <ProductGrid items={items.slice((page - 1) * pageSize, page * pageSize)} />
+          <div className="catalog-results" aria-busy={!result.page && !result.failed}>
+            {result.failed ? (
+              <div role="alert" className="py-6">
+                Не удалось загрузить товары. <button className="underline" onClick={result.retry}>Повторить</button>
+              </div>
+            ) : items.length && (!favorites || result.page) ? (
+              <div inert={!result.page} className={result.page ? undefined : "opacity-50"}>
+                <ProductGrid items={items} />
+              </div>
+            ) : !result.page ? (
+              <p role="status" className="py-6">Загружаем товары…</p>
             ) : (
               <div role="status" className="py-6">
-                <p>{collection && !group ? "Подборка недоступна." : favorites && !savedProducts.length ? "Нажимайте на сердечко на фотографии, чтобы сохранить предмет здесь." : "Ничего не найдено. Измените запрос или фильтры."}</p>
-                <Link prefetch={false} href="/catalog" className="underline">Весь каталог</Link>
+                <p>{collection && !group ? "Подборка недоступна." : favorites && !savedCount ? "Нажимайте на сердечко на фотографии, чтобы сохранить предмет здесь." : "Ничего не найдено. Измените запрос или фильтры."}</p>
+                <Link prefetch href="/catalog" className="underline">Весь каталог</Link>
               </div>
             )}
-            {pages > 1 && (
-              <nav aria-label="Страницы каталога" className="flex flex-wrap justify-center gap-4 py-6">
-                {Array.from({ length: pages }, (_, i) => (
-                  <button key={i} aria-current={page === i + 1 ? "page" : undefined}
-                    onClick={() => update({ page: String(i + 1) })}>{i + 1}</button>
+            {result.page && pages > 1 && (
+              <nav aria-label="Страницы каталога" className="flex flex-wrap items-center justify-center py-6">
+                {pageNumbers(page, pages).map((number, index, numbers) => (
+                  <span key={number}>
+                    {number - numbers[index - 1] > 1 && <span aria-hidden="true">…</span>}
+                    <button aria-current={page === number ? "page" : undefined} aria-label={"Страница " + number}
+                      onClick={() => update({ page: String(number) })}>{number}</button>
+                  </span>
                 ))}
               </nav>
             )}

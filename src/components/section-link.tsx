@@ -1,7 +1,8 @@
 "use client";
 
+import { links } from "./links";
 import Link, { useLinkStatus } from "next/link";
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
 
 function TransitionStatus() {
@@ -17,9 +18,21 @@ function TransitionStatus() {
 
 export function SectionLink({ children, ...props }: ComponentProps<typeof Link>) {
   return (
-    <Link {...props}>
+    <Link prefetch={props.href === links.catalog ? true : undefined} {...props}>
       {children}
       <TransitionStatus />
     </Link>
+  );
+}
+
+// Карточки и фильтры подготавливаем только при явном интересе к ссылке.
+export function IntentLink(props: ComponentProps<typeof Link>) {
+  const [active, setActive] = useState(false);
+  return (
+    <SectionLink {...props} prefetch={active}
+      onMouseEnter={() => setActive(true)}
+      onFocus={() => setActive(true)}
+      onTouchStart={() => setActive(true)}
+    />
   );
 }

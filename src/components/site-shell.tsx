@@ -50,7 +50,7 @@ export function Footer({ settings }: { settings: Pick<SiteSettings, "name" | "ci
         ))}
       </div>
       <div>
-        <Link prefetch={false} href={links.catalog}>Каталог</Link>
+        <Link prefetch href={links.catalog}>Каталог</Link>
         <Link prefetch={false} href={links.menu}>Меню кофейни</Link>
         <Link prefetch={false} href={links.news}>Новости</Link>
       </div>
