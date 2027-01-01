@@ -184,6 +184,7 @@ body:has(.viewer[open]) { overflow: hidden; }
 .directory-list :is(button, .directory-favorites) { width: 100%; justify-content: space-between; }
 .directory-list :is(button, .directory-favorites) span { font-size: 14px; }
 .directory-list button:disabled { color: #707575; cursor: default; }
+.directory-list .toggle-topics { text-decoration: underline; text-underline-offset: 4px; }
 .directory-list button:enabled:hover, .current-selection button:hover { background: var(--color-sand); }
 .directory-list button[aria-pressed=true], .directory-list button[aria-pressed=true]:hover {
   background: var(--color-forest);

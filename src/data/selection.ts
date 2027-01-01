@@ -16,4 +16,19 @@ export const collections = [
     title: "Цветочные мотивы",
     skus: ["ANT-0001", "ANT-0003", "ANT-0013", "ANT-0010", "ANT-0009"],
   },
+  {
+    slug: "mehanizmy-proshlogo",
+    title: "Механизмы прошлого",
+    skus: ["ANT-0002", "ANT-0007", "ANT-0004", "ANT-0008"],
+  },
+  {
+    slug: "k-servirovke",
+    title: "К сервировке стола",
+    skus: ["ANT-0014", "ANT-0012", "ANT-0013"],
+  },
+  {
+    slug: "mir-zhivotnyh",
+    title: "Мир животных",
+    skus: ["ANT-0005", "ANT-0015"],
+  },
 ];

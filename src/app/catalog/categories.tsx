@@ -5,6 +5,7 @@ import { Check, LayoutGrid, Search, X } from "lucide-react";
 type Option = { name: string; value: string; count: number };
 type Filters = { category?: string; collection?: string };
 type Selection = "all" | Filters;
+const topicLimit = 3;
 
 interface Props {
   categories: Option[];
@@ -24,6 +25,8 @@ function normalize(text: string) {
 
 function Directory({ categories, collections, category, collection, total, favorites, savedCount, filtered, onChange, onNavigate }: Props & { onNavigate?: () => void }) {
   const [query, setQuery] = useState("");
+  const focusTopic = useRef<string | undefined>(undefined);
+  const [expanded, setExpanded] = useState(false);
   const matches = (option: Option) => normalize(option.name).includes(normalize(query));
   const names = categories.filter(matches).sort((a, b) => a.name.localeCompare(b.name, "ru"));
   const topics = collections.filter(matches);
@@ -36,6 +39,12 @@ function Directory({ categories, collections, category, collection, total, favor
   function section(title: string, options: Option[], field: keyof Filters, selected: string) {
     const showFavorites = field === "category" && "избранное".includes(normalize(query));
     if (!options.length && !showFavorites) return null;
+    const collapsible = field === "collection" && !query.trim() && options.length > topicLimit;
+    const visible = collapsible && !expanded ? options.slice(0, topicLimit) : options;
+    if (visible !== options) {
+      const active = options.find(option => option.value === selected);
+      if (active && !visible.includes(active)) visible[topicLimit - 1] = active;
+    }
     return (
       <section>
         <h2>{title}</h2>
@@ -45,16 +54,32 @@ function Directory({ categories, collections, category, collection, total, favor
             Избранное <span>{savedCount}</span>
           </Link>
         )}
-        {options.map(option => {
+        {visible.map(option => {
           const active = selected === option.value;
           return (
             <button key={option.value} aria-pressed={active} disabled={!option.count && !active}
+              ref={button => {
+                if (button && field === "collection" && focusTopic.current === option.value) {
+                  focusTopic.current = undefined;
+                  button.focus();
+                }
+              }}
               onClick={() => choose({ [field]: active ? "" : option.value })}>
               {option.name}
               {active ? <Check size={18} aria-hidden="true" /> : <span>{option.count}</span>}
             </button>
           );
         })}
+        {collapsible && (
+          <button className="toggle-topics" aria-expanded={expanded} onClick={event => {
+            if (!expanded && event.detail === 0) {
+              focusTopic.current = options.find(option => option.count && !visible.includes(option))?.value;
+            }
+            setExpanded(!expanded);
+          }}>
+            {expanded ? "Свернуть подборки" : "Все подборки (" + options.length + ")"}
+          </button>
+        )}
       </section>
     );
   }
@@ -77,8 +102,8 @@ function Directory({ categories, collections, category, collection, total, favor
         <button aria-pressed={!filtered && !favorites} onClick={() => choose("all")}>
           Все предметы <span>{total}</span>
         </button>
-        {section("Категории", names, "category", category)}
         {section("Подборки по темам", topics, "collection", collection)}
+        {section("Категории", names, "category", category)}
         {!names.length && !topics.length && !"избранное".includes(normalize(query)) && <p role="status">Такого раздела нет. Попробуйте другое название.</p>}
       </div>
     </div>
